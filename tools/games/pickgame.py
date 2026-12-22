@@ -42,7 +42,13 @@ def bg_map(mode):
 
 
 def make(label, key, bg, accent, light, prompts, choices, levels, stickers, icon,
-         mode='row', prompt_count=1, palettes=None, jingle=None, tune=None, question=None):
+         mode='row', prompt_count=1, palettes=None, jingle=None, tune=None, question=None,
+         questions=None, fixpal=False, scene=None):
+    """questions: per level, a list of (prompt items, choice items, right choice);
+    the engine picks one at random (PickTable) instead of making a match.
+    fixpal: each item keeps its own colours. scene: optional (tiles, map, attrs)
+    replacing the plain background: up to 64 tiles, palette 0 only, rows 3-6 and
+    10-13 stay clear for the cards and row 1 for the dots."""
     pals = palettes or cards.scheme_pals(bg)
     out = []
     code = f'''
@@ -88,6 +94,8 @@ def make(label, key, bg, accent, light, prompts, choices, levels, stickers, icon
     ld [wPkN], a
     ld a, $FF
     ld [wPmLast], a
+    ld a, {1 if fixpal else 0}
+    ld [wPmFixPal], a
     call PickEnter
     ld hl, {tune or 'TunePick'}
     jp MusicPlay
@@ -96,6 +104,37 @@ def make(label, key, bg, accent, light, prompts, choices, levels, stickers, icon
 '''
     if question:
         code += question
+    elif questions:
+        code += f'''    ld a, [wLevel]
+    dec a
+    add a, a
+    ld e, a
+    ld d, 0
+    ld hl, {label}QTab
+    add hl, de
+    ld a, [hl+]
+    ld [wPtQ], a
+    ld a, [hl]
+    ld [wPtQ + 1], a
+    ld hl, {label}Prompts
+    ld a, l
+    ld [wPmP], a
+    ld a, h
+    ld [wPmP + 1], a
+    ld hl, {label}Choices
+    ld a, l
+    ld [wPmC], a
+    ld a, h
+    ld [wPmC + 1], a
+    ld hl, {label}Pals
+    ld a, l
+    ld [wPmPal], a
+    ld a, h
+    ld [wPmPal + 1], a
+    ld a, {len(pals)}
+    ld [wPmPalN], a
+    jp PickTable
+'''
     else:
         code += f'''    ld hl, {label}Prompts
     ld a, l
@@ -118,8 +157,21 @@ def make(label, key, bg, accent, light, prompts, choices, levels, stickers, icon
 '''
     out += code.split('\n')
     out += [f'{label}Levels:'] + db_lines([v for lv in levels for v in lv])
-    out += tiles_blob(f'{label}Bg', background())
-    m, a = bg_map(mode)
+    if questions:
+        out += [f'{label}QTab:'] + [f'    dw {label}Q{k}' for k in range(3)]
+        for k, qs in enumerate(questions):
+            assert 2 <= len(qs) <= 31, (label, k, len(qs))
+            data = [len(qs)]
+            for ps, cs, r in qs:
+                data += (list(ps) + [0] * 4)[:4] + (list(cs) + [0] * 3)[:3] + [r]
+            out += [f'{label}Q{k}:'] + db_lines(data)
+    if scene:
+        tiles, m, a = scene
+        assert len(tiles) <= 0x40
+        out += tiles_blob(f'{label}Bg', tiles)
+    else:
+        out += tiles_blob(f'{label}Bg', background())
+        m, a = bg_map(mode)
     out += [f'{label}Map:'] + db_lines(sum(m, [])) + db_lines(sum(a, []))
     out += [f'{label}Pal0:'] + dw_lines([bg, accent, light, INK])
     out += [f'{label}Pals:'] + dw_lines([0] * 0)

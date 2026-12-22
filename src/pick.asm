@@ -800,10 +800,11 @@ PickMatch:
     jr nz, .item
     ; the prompt card
     ld a, [wTmp + 1]
+    ld b, a
     ld hl, wPmP
-    call .word
+    call PmWord
     ld hl, wPkPics
-    call .pic
+    call PmPic
     ; the choice cards
     ld c, 0
 .card:
@@ -812,8 +813,9 @@ PickMatch:
     ld hl, wPmItems
     add hl, de
     ld a, [hl]
+    ld b, a
     ld hl, wPmC
-    call .word
+    call PmWord
     ld a, c
     add a, 4
     add a, a
@@ -824,14 +826,15 @@ PickMatch:
     ld de, wPkPics
     add hl, de
     pop de
-    call .pic
+    call PmPic
     inc c
     ld a, [wTmp]
     cp c
     jr nz, .card
     ret
+
 ; DE = word A of the table whose address is stored at HL.
-.word:
+PmWord:
     push bc
     ld b, a
     ld a, [hl+]
@@ -849,8 +852,9 @@ PickMatch:
     ld d, [hl]
     pop bc
     ret
-; Picture DE and a random palette into the wPkPics entry at HL.
-.pic:
+; Picture DE and a palette into the wPkPics entry at HL: random, or the
+; item's own (B = item) when wPmFixPal is set.
+PmPic:
     ld a, e
     ld [hl+], a
     ld a, d
@@ -859,12 +863,116 @@ PickMatch:
     push bc
     ld a, [wPmPalN]
     ld e, a
+    ld a, [wPmFixPal]
+    and a
+    jr z, .rnd
+    ld a, b
+.mod:
+    cp e
+    jr c, .got
+    sub e
+    jr .mod
+.rnd:
     call RandBelow
+.got:
     ld hl, wPmPal
-    call .word
+    call PmWord
     pop bc
     pop hl
     ld a, e
     ld [hl+], a
     ld [hl], d
+    ret
+
+; ---------------------------------------------------------------- a question from a table
+; For games whose questions are made by the build (patterns, which-has-more,
+; missing letters). wPtQ points at this level's table: db count, then count
+; questions of 8 bytes: prompt items 0-3, choice items 0-2, right choice.
+PickTable:
+    ld a, [wPtQ]
+    ld l, a
+    ld a, [wPtQ + 1]
+    ld h, a
+    ld e, [hl]
+    inc hl
+    push hl
+.again:
+    call RandBelow
+    ld b, a
+    ld a, [wPmLast]
+    cp b
+    jr z, .again
+    ld a, b
+    ld [wPmLast], a
+    pop hl
+    ld e, b
+    ld d, 0
+    sla e
+    rl d
+    sla e
+    rl d
+    sla e
+    rl d
+    add hl, de
+    ld a, l
+    ld [wTmp + 2], a
+    ld a, h
+    ld [wTmp + 3], a
+    ld c, 0
+.prompt:
+    ld a, [wPkN]
+    cp c
+    jr z, .choices
+    call .item
+    ld hl, wPmP
+    call PmWord
+    ld a, c
+    add a, a
+    add a, a
+    ld l, a
+    ld h, 0
+    push de
+    ld de, wPkPics
+    add hl, de
+    pop de
+    call PmPic
+    inc c
+    jr .prompt
+.choices:
+    ld c, 4
+.choice:
+    ld a, [wPkC]
+    add a, 4
+    cp c
+    jr z, .right
+    call .item
+    ld hl, wPmC
+    call PmWord
+    ld a, c
+    add a, a
+    add a, a
+    ld l, a
+    ld h, 0
+    push de
+    ld de, wPkPics
+    add hl, de
+    pop de
+    call PmPic
+    inc c
+    jr .choice
+.right:
+    ld c, 7
+    call .item
+    ld [wPkRight], a
+    ret
+; A = B = byte C of the question.
+.item:
+    ld a, [wTmp + 2]
+    add a, c
+    ld l, a
+    ld a, [wTmp + 3]
+    adc a, 0
+    ld h, a
+    ld a, [hl]
+    ld b, a
     ret

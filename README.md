@@ -28,6 +28,16 @@ Bunny Quest) that now knows ROM banks.
 - **Paint the Unicorn:** the d-pad hops the brush between parts, A paints
   (again for the next colour).
 - **Unicorn Band:** each direction plays an instrument, A makes the unicorn sing.
+- **Letter Ice Cream, Cookie Cutter, Magic Shape Box, Unicorn Snacks, Jewel
+  Crown, Pattern Parade, More Scoops?:** more pick-a-card games (letters on
+  scoops and cones, cutters and dough, holes in a box, apples and dots, jewels
+  and dots, who comes next in a row of shapes, which bowl has more).
+- **Peekaboo Letters:** four boxes around the letter; press the direction of
+  the box with the same letter.
+- **Birthday Candles:** A adds candles to match the dots, then A blows them out.
+- **Alphabet Parade:** A sends the float on and brings the next letter (a
+  third of the alphabet each round, in order).
+- **Star Connect:** A sends a spark to the next star; the lines make a picture.
 - **Mirror:** pick hair, skin and dress colours (Up/Down row, Left/Right colour, A done).
 - **Sticker book:** the heart moves with the d-pad; A plays a sticker.
 - **Anywhere:** hold Start for 2 seconds to go back to the carousel.
@@ -36,4 +46,5 @@ Bunny Quest) that now knows ROM banks.
 
 Phase 1: kernel, title, carousel, look picker, sticker book, Bubble Wand.
 Phase 2 (in progress): the rest of the catalogue in the plan doc. Batch 1 adds
-Scoop Stack, Shape Castle, Letter Garden, Paint the Unicorn and Unicorn Band.
+Scoop Stack, Shape Castle, Letter Garden, Paint the Unicorn and Unicorn Band;
+batch 2 the other letter, shape and counting games above.

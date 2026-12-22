@@ -79,6 +79,8 @@ wPmK:: ds 1
 wPmPalN:: ds 1
 wPmLast:: ds 1
 wPmItems:: ds 4
+wPmFixPal:: ds 1                ; each item keeps its own colours (pick games)
+wPtQ:: ds 2                     ; this level's question table (PickTable)
 wDotN:: ds 1
 wDotX:: ds 1
 wBurstT:: ds 1

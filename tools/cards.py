@@ -135,3 +135,147 @@ def dots_card(n):
         else:
             c.disc(x - 0.5, y - 0.5, 2.3, 3, False)
     return c
+
+
+# ---------------------------------------------------------------- more cards (phase 2, batch 2)
+def scoop_card(ch):
+    """An ice cream scoop with a letter on it."""
+    c = Canvas(32, 32)
+    c.ellipse(15.5, 14, 14, 12.5, 1)
+    for x in range(2, 30):
+        c.dot(x, 25 + (1 if x % 6 in (2, 3) else 0), 1)
+    c.outline(3)
+    c.ellipse(15.5, 14, 9.5, 8.5, 2, False)
+    put_glyph(c, ch, 3, 16, 14, 3)
+    return c
+
+
+def cone_card(ch):
+    """A waffle cone with a letter on it."""
+    c = Canvas(32, 32)
+    c.poly([(3, 2), (28, 2), (15.5, 31)], 1)
+    c.rect(2, 1, 29, 5, 1)
+    c.outline(3)
+    for y in range(6, 28):
+        for x in range(32):
+            if c.p[y][x] == 1 and ((x + y) % 6 == 0 or (x - y) % 6 == 0):
+                c.p[y][x] = 3
+    c.rect(8, 6, 23, 20, 2, False)
+    c.rect(8, 6, 23, 20, 2, False)
+    put_glyph(c, ch, 3, 16, 13, 3)
+    return c
+
+
+def dough_card(kind):
+    """Rolled-out dough with a dashed outline where the cookie goes."""
+    c = Canvas(32, 32)
+    c.ellipse(15.5, 15.5, 15, 14, 2)
+    c.outline(3)
+    inner = Canvas(32, 32)
+    shape(inner, kind, 15.5, 15.5, 10, 1)
+    inner.outline(3)
+    for y in range(32):
+        for x in range(32):
+            if inner.shape[y][x] and inner.p[y][x] == 3 and (x + y) % 3:
+                c.p[y][x] = 3
+    return c
+
+
+def cutter_card(kind):
+    """A cookie cutter: the shape as a thick metal ring."""
+    c = Canvas(32, 32)
+    shape(c, kind, 15.5, 15.5, 13, 1)
+    hole = Canvas(32, 32)
+    shape(hole, kind, 15.5, 15.5, 9.5, 1)
+    for y in range(32):
+        for x in range(32):
+            if hole.shape[y][x]:
+                c.shape[y][x] = False
+                c.p[y][x] = 0
+    c.outline(3)
+    for y in range(32):
+        for x in range(32):
+            if c.p[y][x] == 1 and (x - y) % 7 == 0:
+                c.p[y][x] = 2
+    return c
+
+
+def hole_card(kind):
+    """The magic box's lid with a shape-shaped hole."""
+    c = Canvas(32, 32)
+    c.rect(1, 3, 30, 30, 1)
+    c.outline(3)
+    shape(c, kind, 15.5, 17, 9.5, 3, False)
+    c.rect(1, 3, 30, 5, 2, False)
+    for x, y in ((4, 27), (27, 27), (4, 8), (27, 8)):
+        c.dot(x, y, 2, False)
+    return c
+
+
+def blank_card():
+    """An empty slot (who comes next?): a dashed outline with a sparkle."""
+    c = Canvas(32, 32)
+    for k in range(1, 31):
+        if k % 4 < 2:
+            for x, y in ((k, 1), (k, 30), (1, k), (30, k)):
+                c.dot(x, y, 3, False)
+    c.star(15.5, 16, 6, 1)
+    c.outline(3)
+    return c
+
+
+def bowl_card(n):
+    """A bowl with n scoops (1-6) piled in it."""
+    c = Canvas(32, 32)
+    spots = {1: [(16, 17)], 2: [(11, 18), (21, 18)], 3: [(9, 19), (22, 19), (15.5, 11)],
+             4: [(8, 19), (16, 19), (24, 19), (15.5, 11)],
+             5: [(8, 19), (16, 19), (24, 19), (12, 11), (20, 11)],
+             6: [(8, 19), (16, 19), (24, 19), (12, 11), (20, 11), (16, 4)]}
+    c.poly([(1, 21), (30, 21), (25, 30), (6, 30)], 1)
+    c.outline(3)
+    for x, y in sorted(spots[n], key=lambda p: p[1]):
+        c.disc(x, y, 4.3, 2, False)
+        c.ring(x, y, 4.2, 5.2, 3, False)
+        c.dot(int(x) - 2, int(y) - 2, 0, False)
+    c.rect(2, 21, 29, 21, 3, False)
+    return c
+
+
+def apples_card(n):
+    """n apples (1-5)."""
+    c = Canvas(32, 32)
+    c.rect(1, 1, 30, 30, 2)
+    c.outline(3)
+    spots = {1: [(16, 16)], 2: [(10, 16), (22, 16)], 3: [(9, 21), (16, 10), (23, 21)],
+             4: [(10, 10), (22, 10), (10, 22), (22, 22)], 5: [(9, 9), (23, 9), (16, 16), (9, 23), (23, 23)]}
+    r = 5.2 if n <= 2 else 4.2
+    for x, y in spots[n]:
+        c.disc(x - 0.5, y, r, 1, False)
+        c.ring(x - 0.5, y, r - 0.1, r + 0.9, 3, False)
+        c.rect(int(x) - 1, int(y - r) - 2, int(x) - 1, int(y - r), 3, False)
+        c.dot(int(x) - 3, int(y) - 2, 2, False)
+    return c
+
+
+def crown_card(n):
+    """A crown with n gems (1-5) set in it."""
+    c = Canvas(32, 32)
+    c.poly([(2, 10), (9, 17), (15.5, 6), (22, 17), (29, 10), (27, 27), (4, 27)], 2)
+    c.outline(3)
+    spots = {1: [15.5], 2: [11, 20], 3: [8, 15.5, 23], 4: [7, 12.5, 18.5, 24], 5: [6, 11, 15.5, 20, 25]}
+    for x in spots[n]:
+        c.disc(x, 21.5, 2.6, 1, False)
+        c.ring(x, 21.5, 2.5, 3.4, 3, False)
+    return c
+
+
+def gift_card(ch):
+    """A box with its lid lifted and a letter peeking out."""
+    c = Canvas(32, 32)
+    c.rect(3, 12, 28, 30, 1)
+    c.rect(1, 6, 30, 11, 1)
+    c.outline(3)
+    c.rect(14, 6, 17, 30, 2, False)
+    c.rect(6, 15, 25, 27, 2, False)
+    put_glyph(c, ch, 3, 16, 21, 3)
+    return c
