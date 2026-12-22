@@ -32,6 +32,7 @@ tools/art.py       every picture as code or text, and the palettes
 tools/asm.py       the assembler (RGBDS subset + ROMX/BANK)
 tools/harness.py   PyBoy wrapper for tests and bots
 tools/screenshots.py README pictures: menus and one per game
+tools/playtest_report.py PLAYTEST.md results and chart from a playbot run
 tools/playbot.py   Monte Carlo playtests: every game x 5 player types x levels 1-3 (results: docs/PLAYTEST.md)
 ```
 
@@ -68,6 +69,11 @@ tools/playbot.py   Monte Carlo playtests: every game x 5 player types x levels 1
   README: run `python3 tools/screenshots.py` (rewrites docs/screenshots/ and
   the README's Screenshots section) and commit them with the change. David's
   standing ask. tests/test_game.py checks every game has a picture there.
+- Every game update also reruns the playtest: `python3 tools/playbot.py --json
+  docs/playtest/results.json` then `python3 tools/playtest_report.py`, which
+  rebuilds the Results part of docs/PLAYTEST.md and docs/playtest/chart.png
+  (also shown in the README). Hand-write any tuning in its "What the playtest
+  changed" table. David's standing ask; the tests check every game is in it.
 - Scrolling games set `wSplit` = 1: the STAT interrupt at line 16 applies
   `wSCX` below the dots row, so the dots stay put (the kernel clears it on
   every new screen). The main loop skips screen work if it wakes after

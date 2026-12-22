@@ -1,6 +1,12 @@
 # Sprinkle Kingdom playtest report
 
-Run on December 22, 2026 with `tools/playbot.py` (Monte Carlo bot players). Rerun with `python3 tools/playbot.py --json out.json`.
+Monte Carlo playtests: bot players play every game many times. The Results
+section and its chart are rebuilt after each game update:
+
+```
+python3 tools/playbot.py --json docs/playtest/results.json   # about 25 minutes on 4 cores
+python3 tools/playtest_report.py
+```
 
 ## Summary
 
@@ -20,40 +26,51 @@ Five kinds of bot player, each playing every game at levels 1, 2 and 3, eight ti
 
 A round counted as stuck if it had not ended after 5 minutes, and as a crash if the emulator failed or landed in a broken state. The goal from the plan is 30 to 90 seconds a round.
 
-## Results per game
+<!-- results -->
+## Results
 
-Median seconds per round at level 1 / level 3, from the final run after tuning.
+28 games x 5 bot players x levels 1-3 x 8 seeds = **3,360 rounds**.
+Stuck (no end in 5 minutes): **0**. Crashes: **0**. Longest round:
+**120 s** (Bubble Wand, A only, level 3).
 
-| Game | Slow learner (L1 / L3) | Learner | Masher | A only | What I changed |
-|---|---|---|---|---|---|
-| Bubble Wand | 26 / 33 | 23 / 29 | 55 / 75 | 29 / 112 | Bubbles come further apart (phase 1) |
-| Scoop Stack | 36 / 77 | 27 / 55 | 29 / 51 | 22 / 37 | More cones (6/7/8); the unicorn now eats each finished cone |
-| Shape Castle | 33 / 63 | 21 / 32 | 31 / 52 | 22 / 39 | 10-12 questions (was 4-6); princess shows the way after 3 misses |
-| Letter Garden | 37 / 61 | 22 / 36 | 35 / 55 | 24 / 37 | 10-12 questions; help after 3 misses |
-| Paint the Unicorn | 56 / 86 | 32 / 50 | 52 / 63 | 33 / 48 | Brush hops part to part (random play never finished); 2-3 pictures a round; dots were invisible, fixed |
-| Unicorn Band | 29 / 36 | 28 / 35 | 28 / 35 | 28 / 35 | Dots fill with playing time, so it always ends near 30 s |
-| Letter Ice Cream | 37 / 61 | 22 / 36 | 35 / 55 | 24 / 37 | Help after 3 misses |
-| Cookie Cutter | 33 / 63 | 21 / 32 | 31 / 52 | 22 / 39 | Dough outline inked so it shows; help after 3 misses |
-| Unicorn Snacks | 33 / 57 | 21 / 31 | 31 / 55 | 22 / 35 | Help after 3 misses |
-| Pattern Parade | 40 / 43 | 22 / 24 | 38 / 41 | 26 / 27 | Help after 3 misses |
-| Peekaboo Letters | 24 / 25 | 13 / 16 | 26 / 30 | 25 / 30 | After 3 A presses, A picks the right box |
-| Jewel Crown | 33 / 57 | 21 / 31 | 31 / 55 | 22 / 35 | Help after 3 misses |
-| Magic Shape Box | 36 / 63 | 20 / 32 | 36 / 52 | 24 / 39 | Help after 3 misses |
-| More Scoops? | 37 / 53 | 21 / 29 | 35 / 48 | 24 / 32 | Help after 3 misses |
-| Birthday Candles | 47 / 88 | 29 / 56 | 29 / 51 | 19 / 34 | None needed |
-| Alphabet Parade | 29 / 25 | 21 / 22 | 23 / 22 | 18 / 18 | None needed |
-| Star Connect | 28 / 38 | 18 / 26 | 21 / 30 | 13 / 20 | A spark flies to each star (rounds were 9-25 s) |
-| Wand Boop | 30 / 34 | 17 / 22 | 27 / 40 | 30 / 39 | After 3 A presses, A boops the sparkle |
-| Dress the Princess | 31 / 42 | 26 / 42 | 14 / 20 | 14 / 19 | Pressing only A spins a surprise outfit first |
-| Ice Cream Shop | 31 / 42 | 26 / 42 | 14 / 20 | 14 / 19 | Same surprise spin as Dress the Princess |
-| Garden Grow | 52 / 43 | 26 / 26 | 40 / 36 | 20 / 20 | Can moves on after 3 extra waterings; a dot was lost when a flower bloomed, fixed |
-| Unicorn Bath | 43 / 68 | 32 / 50 | 12 / 18 | 19 / 29 | 2 scrubs a stage, not 3 (slow players took 102 s) |
-| Dance Party | 29 / 34 | 16 / 21 | 14 / 22 | 22 / 29 | After 4 other presses any press twirls (A-only got stuck) |
-| Shape Hunt | 68 / 62 | 33 / 34 | 45 / 51 | 15 / 15 | 2 walls a round; a found thing moves the glass on (A-only got stuck) |
-| Rainbow Countdown | 35 / 47 | 23 / 36 | 28 / 40 | 20 / 29 | Dots stay put while the sky scrolls; stars drift to the unicorn |
-| Royal Carriage Ride | 27 / 39 | 26 / 36 | 25 / 36 | 41 / 58 | The horse picks a road after 4 s |
-| Letter Trace | 35 / 44 | 23 / 28 | 24 / 33 | 32 / 42 | 3-4 letters a round; draws anyway after 3 wrong ways |
-| Name Parade | 29 / 48 | 16 / 27 | 31 / 49 | 19 / 31 | Help after 3 misses |
+Report made 2026-12-22 on commit e537c25 from `docs/playtest/results.json`
+(`python3 tools/playtest_report.py`).
+
+![Median seconds per round for each game](playtest/chart.png)
+
+Median seconds per round, level 1 / level 3:
+
+| Game | Slow learner | Learner | Quick | Masher | A only | Longest | Stuck / crash |
+|---|---|---|---|---|---|---|---|
+| Bubble Wand | 26 / 33 | 23 / 29 | 23 / 27 | 55 / 75 | 29 / 112 | 120 s | 0 / 0 |
+| Scoop Stack | 36 / 77 | 27 / 55 | 20 / 34 | 29 / 51 | 22 / 37 | 88 s | 0 / 0 |
+| Shape Castle | 33 / 63 | 21 / 32 | 11 / 17 | 31 / 52 | 22 / 39 | 76 s | 0 / 0 |
+| Letter Garden | 37 / 61 | 22 / 36 | 12 / 19 | 35 / 55 | 24 / 37 | 78 s | 0 / 0 |
+| Paint the Unicorn | 56 / 86 | 32 / 50 | 15 / 23 | 52 / 63 | 33 / 48 | 117 s | 0 / 0 |
+| Unicorn Band | 29 / 36 | 28 / 35 | 28 / 35 | 28 / 35 | 28 / 35 | 39 s | 0 / 0 |
+| Letter Ice Cream | 37 / 61 | 22 / 36 | 12 / 19 | 35 / 55 | 24 / 37 | 78 s | 0 / 0 |
+| Cookie Cutter | 33 / 63 | 21 / 32 | 11 / 17 | 31 / 52 | 22 / 39 | 76 s | 0 / 0 |
+| Unicorn Snacks | 33 / 57 | 21 / 31 | 11 / 16 | 31 / 55 | 22 / 35 | 67 s | 0 / 0 |
+| Pattern Parade | 40 / 43 | 22 / 24 | 12 / 15 | 38 / 41 | 26 / 27 | 62 s | 0 / 0 |
+| Peekaboo Letters | 24 / 25 | 13 / 16 | 11 / 13 | 26 / 30 | 25 / 30 | 38 s | 0 / 0 |
+| Jewel Crown | 33 / 57 | 21 / 31 | 11 / 16 | 31 / 55 | 22 / 35 | 67 s | 0 / 0 |
+| Magic Shape Box | 36 / 63 | 20 / 32 | 12 / 17 | 36 / 52 | 24 / 39 | 76 s | 0 / 0 |
+| More Scoops? | 37 / 53 | 21 / 29 | 12 / 16 | 35 / 48 | 24 / 32 | 70 s | 0 / 0 |
+| Birthday Candles | 47 / 88 | 29 / 56 | 18 / 30 | 29 / 51 | 19 / 34 | 95 s | 0 / 0 |
+| Alphabet Parade | 29 / 25 | 21 / 22 | 17 / 18 | 23 / 22 | 18 / 18 | 36 s | 0 / 0 |
+| Star Connect | 28 / 38 | 18 / 26 | 14 / 19 | 21 / 30 | 13 / 20 | 52 s | 0 / 0 |
+| Wand Boop | 30 / 34 | 17 / 22 | 12 / 17 | 27 / 40 | 30 / 39 | 49 s | 0 / 0 |
+| Dress the Princess | 31 / 42 | 26 / 42 | 27 / 44 | 14 / 20 | 14 / 19 | 68 s | 0 / 0 |
+| Ice Cream Shop | 31 / 42 | 26 / 42 | 27 / 44 | 14 / 20 | 14 / 19 | 68 s | 0 / 0 |
+| Garden Grow | 52 / 43 | 26 / 26 | 16 / 16 | 40 / 36 | 20 / 20 | 69 s | 0 / 0 |
+| Unicorn Bath | 43 / 68 | 32 / 50 | 15 / 23 | 12 / 18 | 19 / 29 | 74 s | 0 / 0 |
+| Dance Party | 29 / 34 | 16 / 21 | 7 / 9 | 14 / 22 | 22 / 29 | 48 s | 0 / 0 |
+| Shape Hunt | 68 / 62 | 33 / 34 | 13 / 14 | 45 / 51 | 15 / 15 | 112 s | 0 / 0 |
+| Rainbow Countdown | 35 / 47 | 23 / 36 | 16 / 24 | 28 / 40 | 20 / 29 | 58 s | 0 / 0 |
+| Royal Carriage Ride | 27 / 39 | 26 / 36 | 23 / 32 | 25 / 36 | 41 / 58 | 58 s | 0 / 0 |
+| Letter Trace | 35 / 44 | 23 / 28 | 14 / 18 | 24 / 33 | 32 / 42 | 55 s | 0 / 0 |
+| Name Parade | 29 / 48 | 16 / 27 | 10 / 16 | 31 / 49 | 19 / 31 | 65 s | 0 / 0 |
+<!-- /results -->
 
 ## What the numbers say
 
@@ -63,12 +80,54 @@ Median seconds per round at level 1 / level 3, from the final run after tuning.
 - **Unicorn Band and Alphabet Parade take the same time for everyone,** because they count playing time or floats, not right answers.
 - **Mashing never wins faster than playing.** In the pick games a masher takes about 1.5 times as long as a learner, which keeps random pressing from being the best plan.
 
+## What the playtest changed
+
+From the first full run (Dec 22, 2026) to the results above:
+
+| Game | What I changed |
+|---|---|
+| Bubble Wand | Bubbles come further apart (phase 1) |
+| Scoop Stack | More cones (6/7/8); the unicorn now eats each finished cone |
+| Shape Castle | 10-12 questions (was 4-6); princess shows the way after 3 misses |
+| Letter Garden | 10-12 questions; help after 3 misses |
+| Paint the Unicorn | Brush hops part to part (random play never finished); 2-3 pictures a round; dots were invisible, fixed |
+| Unicorn Band | Dots fill with playing time, so it always ends near 30 s |
+| Letter Ice Cream | Help after 3 misses |
+| Cookie Cutter | Dough outline inked so it shows; help after 3 misses |
+| Unicorn Snacks | Help after 3 misses |
+| Pattern Parade | Help after 3 misses |
+| Peekaboo Letters | After 3 A presses, A picks the right box |
+| Jewel Crown | Help after 3 misses |
+| Magic Shape Box | Help after 3 misses |
+| More Scoops? | Help after 3 misses |
+| Birthday Candles | None needed |
+| Alphabet Parade | None needed |
+| Star Connect | A spark flies to each star (rounds were 9-25 s) |
+| Wand Boop | After 3 A presses, A boops the sparkle |
+| Dress the Princess | Pressing only A spins a surprise outfit first |
+| Ice Cream Shop | Same surprise spin as Dress the Princess |
+| Garden Grow | Can moves on after 3 extra waterings; a dot was lost when a flower bloomed, fixed |
+| Unicorn Bath | 2 scrubs a stage, not 3 (slow players took 102 s) |
+| Dance Party | After 4 other presses any press twirls (A-only got stuck) |
+| Shape Hunt | 2 walls a round; a found thing moves the glass on (A-only got stuck) |
+| Rainbow Countdown | Dots stay put while the sky scrolls; stars drift to the unicorn |
+| Royal Carriage Ride | The horse picks a road after 4 s |
+| Letter Trace | 3-4 letters a round; draws anyway after 3 wrong ways |
+| Name Parade | Help after 3 misses |
+
 ## Bugs the playtest found
 
 - **Paint the Unicorn:** the filled dots at the top were the same colour as the paper, so they looked empty. Fixed for every game: full dots now use a strong colour.
 - **Garden Grow:** when a flower bloomed, its dot was sometimes lost because two screen updates landed in the same frame. Dots now wait a frame when that happens.
 - **Rainbow Countdown:** the dots scrolled off with the sky. The top two rows now stay put.
 - **Screen timing:** after a long frame, the game could update the screen while it was being drawn (a possible flicker on real hardware). The timing check caught it, and it's fixed.
+
+## Explorer and replays
+
+Pull request 3 adds `tools/explore.py`, a save-state explorer that reaches odd
+corners the bots miss, checks every frame against a set of rules and saves an
+exact replay when one breaks. Its results go in the README's Playtesting
+section once it merges; this page stays the round-time results.
 
 ## What only R can tell us
 

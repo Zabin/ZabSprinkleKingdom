@@ -4,6 +4,15 @@ A Game Boy Color collection of short mini-games for a 4-year-old: a princess,
 her unicorn friend and an ice cream castle. No reading, no losing, a sticker
 after every round. The full plan is the "Mini-game collection plan for R" doc.
 
+## Playtest results
+
+Every game is played thousands of times by bot players (slow learner,
+learner, quick, masher, A only) at levels 1-3. The [playtest report](docs/PLAYTEST.md)
+has round times for each game, stuck and crash counts, and what the playtests
+changed.
+
+[![Median seconds per round for each game](docs/playtest/chart.png)](docs/PLAYTEST.md)
+
 <!-- screenshots -->
 ## Screenshots
 
@@ -35,7 +44,8 @@ Made by `python3 tools/screenshots.py` from the current build.
 python3 tools/build.py          # SprinkleKingdom.gbc (512 KB, MBC5 + battery save)
 pip install pyboy
 python3 tests/test_game.py      # headless PyBoy checks
-python3 tools/playbot.py        # Monte Carlo playtests: round times for every game (docs/PLAYTEST.md)
+python3 tools/playbot.py --json docs/playtest/results.json   # Monte Carlo playtests
+python3 tools/playtest_report.py   # rebuilds docs/PLAYTEST.md and its chart
 python3 tools/art.py out.png    # every picture on one sheet
 ```
 

@@ -364,6 +364,10 @@ _missing = [k for k in build.GAMES
             if not os.path.exists(os.path.join(_root, 'docs', 'screenshots', k + '.png'))
             or f'docs/screenshots/{k}.png' not in _readme]
 check('every game has a screenshot in the README', not _missing, _missing)
+import json as _json  # noqa: E402
+_played = {r['key'] for r in _json.load(open(os.path.join(_root, 'docs', 'playtest', 'results.json')))}
+check('every game is in the playtest results', set(build.GAMES) <= _played, set(build.GAMES) - _played)
+check('the README links the playtest report', 'docs/PLAYTEST.md' in _readme)
 
 print(f'\n{sum(results)}/{len(results)} checks passed')
 sys.exit(0 if all(results) else 1)
