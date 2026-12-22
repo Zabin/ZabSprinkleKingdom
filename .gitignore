@@ -5,3 +5,4 @@ src/gen/
 *.ram
 !docs/*.png
 !docs/screenshots/*.png
+!docs/playtest/*.png

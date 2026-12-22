@@ -33,9 +33,11 @@ Bunny Quest) that now knows ROM banks.
 
 ## Playtesting
 
-![Places the explorer reached: Bubble Wand at levels 1 to 3, a celebration, the sticker book, the carousel, the mirror and the title](docs/explore-sheet.png)
+![Places the explorer reached: Bubble Wand at levels 1 to 3, a celebration, the sticker book, the carousel, the mirror and the title](docs/playtest/explore-sheet.png)
 
 *What `tools/explore.py` reached in 15 minutes (about 8 hours of play, Dec 22, 2026).*
+
+**[Playtest report](docs/PLAYTEST.md):** the explorer's coverage, slow-learner round times at every level and the masher, with a chart.
 
 - **Explorer:** keeps a save state for each new situation (screen, game,
   level, rounds finished, stickers, how far into the round) and plays on from
