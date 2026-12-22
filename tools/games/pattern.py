@@ -37,7 +37,7 @@ def build(defs):
     prompts = [cards.shape_card(k) for k in cards.SHAPES] + [cards.blank_card()]
     choices = [cards.shape_card(k) for k in cards.SHAPES]
     levels = [(2, 3, 10), (3, 4, 10), (3, 6, 12)]
-    qs = [questions(3, 2, rng, 12), questions(4, 3, rng, 30), questions(6, 3, rng, 31)]
+    qs = [questions(3, 2, rng, 12), questions(4, 3, rng, 25), questions(6, 3, rng, 25)]
     pals = cards.scheme_pals(BG)
     stickers = [(cards.shape_card(k), [0, a, l, INK]) for k, (a, l) in zip(['TRIANGLE', 'SQUARE', 'STAR', 'HEART'], cards.SCHEMES[2:6])]
     icon = (cards.blank_card(), [art.HUB_SKY, cards.SCHEMES[3][0], cards.SCHEMES[3][1], INK])

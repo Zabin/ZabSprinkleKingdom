@@ -613,6 +613,8 @@ PkDraw:
 DotsInit:
     ld b, a
     ld [wDotN], a
+    xor a
+    ld [wDotPend], a
     ld a, 20
     sub b
     srl a
@@ -634,12 +636,21 @@ DotsInit:
     jr nz, .d
     ret
 
-; Fill dot E (from 0) by a VBlank job.
+; Fill dot E (from 0) by a VBlank job. If the job buffer is busy this frame,
+; it waits in wDotPend and the kernel tries again next frame (DotRetry).
 DotFill:
     ld a, [wDotN]
     cp e
     ret c
     ret z
+    ld a, [wJobOn]
+    and a
+    jr z, .free
+    ld a, e
+    inc a
+    ld [wDotPend], a
+    ret
+.free:
     ld a, [wDotX]
     add a, e
     add a, LOW(MAP0 + 32)
@@ -656,6 +667,21 @@ DotFill:
     ld a, 1
     ld [wJobOn], a
     ret
+
+; Called by the kernel every game frame: a dot that had to wait goes in now.
+DotRetry:
+    ld a, [wDotPend]
+    and a
+    ret z
+    ld a, [wJobOn]
+    and a
+    ret nz
+    ld a, [wDotPend]
+    dec a
+    ld e, a
+    xor a
+    ld [wDotPend], a
+    jp DotFill
 
 ; Start a burst of sparkles centred at screen Y=B, X=C (drawn by the kernel, sprites 30-35).
 Burst:
@@ -887,7 +913,7 @@ PmPic:
 ; ---------------------------------------------------------------- a question from a table
 ; For games whose questions are made by the build (patterns, which-has-more,
 ; missing letters). wPtQ points at this level's table: db count, then count
-; questions of 8 bytes: prompt items 0-3, choice items 0-2, right choice.
+; questions of 10 bytes: prompt items 0-3, choice items 0-3, right choice, 0.
 PickTable:
     ld a, [wPtQ]
     ld l, a
@@ -908,11 +934,12 @@ PickTable:
     ld e, b
     ld d, 0
     sla e
-    rl d
+    rl d                        ; * 2
+    add hl, de
     sla e
     rl d
     sla e
-    rl d
+    rl d                        ; * 8
     add hl, de
     ld a, l
     ld [wTmp + 2], a
@@ -941,8 +968,13 @@ PickTable:
 .choices:
     ld c, 4
 .choice:
+    ld a, [wPkMode]
+    and a
+    ld a, 4 + 4                 ; diamond: always 4
+    jr nz, .cmax
     ld a, [wPkC]
     add a, 4
+.cmax:
     cp c
     jr z, .right
     call .item
@@ -961,7 +993,7 @@ PickTable:
     inc c
     jr .choice
 .right:
-    ld c, 7
+    ld c, 8
     call .item
     ld [wPkRight], a
     ret

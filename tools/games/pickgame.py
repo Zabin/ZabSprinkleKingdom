@@ -160,10 +160,10 @@ def make(label, key, bg, accent, light, prompts, choices, levels, stickers, icon
     if questions:
         out += [f'{label}QTab:'] + [f'    dw {label}Q{k}' for k in range(3)]
         for k, qs in enumerate(questions):
-            assert 2 <= len(qs) <= 31, (label, k, len(qs))
+            assert 2 <= len(qs) <= 25, (label, k, len(qs))
             data = [len(qs)]
             for ps, cs, r in qs:
-                data += (list(ps) + [0] * 4)[:4] + (list(cs) + [0] * 3)[:3] + [r]
+                data += (list(ps) + [0] * 4)[:4] + (list(cs) + [0] * 4)[:4] + [r, 0]
             out += [f'{label}Q{k}:'] + db_lines(data)
     if scene:
         tiles, m, a = scene

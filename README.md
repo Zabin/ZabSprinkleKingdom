@@ -38,6 +38,12 @@ Bunny Quest) that now knows ROM banks.
 - **Alphabet Parade:** A sends the float on and brings the next letter (a
   third of the alphabet each round, in order).
 - **Star Connect:** A sends a spark to the next star; the lines make a picture.
+- **Wand Boop:** a sparkle pops out of one of four flowers; press its direction.
+- **Dress the Princess / Ice Cream Shop:** Up/Down picks a part, Left/Right
+  changes it, A takes a photo (or serves the unicorn). Only A? A surprise spin.
+- **Garden Grow:** Left/Right picks a pot, A waters it until it blooms.
+- **Unicorn Bath:** any button scrubs; the sponge goes from spot to spot.
+- **Dance Party:** press the arrow (or A) the unicorn shows; any press dances.
 - **Mirror:** pick hair, skin and dress colours (Up/Down row, Left/Right colour, A done).
 - **Sticker book:** the heart moves with the d-pad; A plays a sticker.
 - **Anywhere:** hold Start for 2 seconds to go back to the carousel.
@@ -47,4 +53,4 @@ Bunny Quest) that now knows ROM banks.
 Phase 1: kernel, title, carousel, look picker, sticker book, Bubble Wand.
 Phase 2 (in progress): the rest of the catalogue in the plan doc. Batch 1 adds
 Scoop Stack, Shape Castle, Letter Garden, Paint the Unicorn and Unicorn Band;
-batch 2 the other letter, shape and counting games above.
+batch 2 the other letter, shape and counting games above; batch 3 the play games.

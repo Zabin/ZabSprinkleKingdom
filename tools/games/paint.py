@@ -183,7 +183,8 @@ def build(defs):
         out += [f'PaintAnchors{k}:'] + db_lines(anc)
     out += ['PaintCols:'] + dw_lines([c for pair in COLOURS for c in pair])
     white = [PAPER, WHITE, WHITE, INK]
-    out += ['PaintBgPals:'] + dw_lines(sum((pal_words(white) for _ in range(8)), []))
+    paper = [PAPER, rgb(31, 12, 22), WHITE, INK]          # palette 0: the paper (and the dots)
+    out += ['PaintBgPals:'] + dw_lines(sum((pal_words(paper if k == 0 else white) for k in range(8)), []))
     out += ['PaintObjPals:'] + dw_lines(pal_words([0, rgb(26, 16, 8), rgb(31, 26, 6), INK]))
 
     def sticker(pic, cols):

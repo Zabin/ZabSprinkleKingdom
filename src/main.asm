@@ -140,6 +140,7 @@ StGame:
     ld a, [wGameBank]
     call SetBank
     call GAME_UPDATE
+    call DotRetry
     call BurstDraw
     call HintDraw
     ld a, [wGameDone]
@@ -1205,6 +1206,7 @@ INCLUDE "sound.asm"
 INCLUDE "save.asm"
 INCLUDE "celebrate.asm"
 INCLUDE "pick.asm"
+INCLUDE "dress.asm"
 INCLUDE "gen/kernel.inc"
 INCLUDE "gen/stickers.inc"
 

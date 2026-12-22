@@ -59,7 +59,7 @@ def build(defs):
     cloud = Canvas(32, 16)
     cloud.ellipse(10, 10, 8, 5, 2)
     cloud.ellipse(20, 8, 9, 6, 2)
-    cloud.outline(1)
+    cloud.outline(2)
     house = Canvas(16, 16)
     house.poly([(8, 1), (15, 7), (1, 7)], 1)
     house.rect(3, 7, 12, 15, 2)
@@ -99,7 +99,7 @@ def build(defs):
             m[y][x] = 2
             a[y][x] = 2
     out += ['ParadeMap:'] + db_lines(sum(m, [])) + db_lines(sum(a, []))
-    bg = [[SKY, rgb(26, 29, 31), WHITE, INK],
+    bg = [[SKY, rgb(31, 12, 22), WHITE, INK],
           [SKY, rgb(31, 14, 20), rgb(31, 28, 22), INK],
           [SKY, rgb(12, 26, 10), rgb(20, 31, 16), INK],
           [SKY, rgb(18, 18, 20), rgb(31, 31, 31), INK]]

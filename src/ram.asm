@@ -81,6 +81,10 @@ wPmLast:: ds 1
 wPmItems:: ds 4
 wPmFixPal:: ds 1                ; each item keeps its own colours (pick games)
 wPtQ:: ds 2                     ; this level's question table (PickTable)
+wDrData:: ds 2                  ; dress-up: the parts (in the game's bank)
+wDrGoal:: ds 1                  ; dress-up: shows in a round
+wDrFlash:: ds 1
+wDotPend:: ds 1                 ; a dot waiting for the job buffer (+1)                 ; dress-up: 1 = a camera flash when showing off
 wDotN:: ds 1
 wDotX:: ds 1
 wBurstT:: ds 1

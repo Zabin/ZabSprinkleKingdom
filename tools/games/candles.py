@@ -100,7 +100,7 @@ def build(defs):
             m[y][x] = 2
             a[y][x] = 6
     out += ['CandleMap:'] + db_lines(sum(m, [])) + db_lines(sum(a, []))
-    bg = [[WALL, rgb(31, 22, 26), WHITE, INK],
+    bg = [[WALL, rgb(31, 12, 20), WHITE, INK],
           [WALL, rgb(31, 22, 26), WHITE, INK],                  # 1 cake: pink icing, cream
           [WALL, rgb(31, 12, 20), rgb(31, 31, 26), INK],        # 2 sign
           [WALL, WHITE, rgb(31, 14, 24), INK],                  # 3 unicorn
