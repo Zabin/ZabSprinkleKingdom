@@ -73,6 +73,7 @@ wPkCount:: ds 1
 wPkTimer:: ds 1
 wPkX:: ds 1
 wPkPics:: ds 8 * 4
+wPkMiss:: ds 1                  ; misses on this question
 wPmP:: ds 2
 wPmC:: ds 2
 wPmPal:: ds 2

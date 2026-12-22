@@ -37,9 +37,7 @@ HuntEnter:
     call LoadTiles
     xor a
     ld [wBurstT], a
-    ld a, [wLevel]              ; walls in a round: 2, 2, 3
-    inc a
-    srl a
+    ld a, 1                     ; two walls a round
     ld [gShLeft], a
     ld hl, TuneShapeHunt
     call MusicPlay
@@ -227,8 +225,9 @@ HuntUpdate:
     ld a, [gShSel]
     call HuntIsFound
     jr nz, .new
-    ld hl, SfxTwinkle           ; found already: a happy twinkle
+    ld hl, SfxTwinkle           ; found already: a happy twinkle, and on it goes
     call SfxPlay
+    call HuntNext
     jp HuntDraw
 .new:
     ld a, [gShSel]

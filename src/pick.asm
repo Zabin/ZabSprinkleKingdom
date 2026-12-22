@@ -25,6 +25,7 @@ DEF PK_PRINCESS_Y EQU 112
 DEF PK_RIGHT_T EQU 50
 DEF PK_WRONG_T EQU 24
 DEF PK_DONE_T  EQU 50
+DEF PK_HELP_AFTER EQU 3        ; misses on one question before the princess shows the way
 
 DEF PKS_NEW    EQU 0
 DEF PKS_LOAD   EQU 1
@@ -225,6 +226,8 @@ PickUpdate:
 
 ; A new question: hide the cards, ask the game, copy the pictures in.
 PkNew:
+    xor a
+    ld [wPkMiss], a
     call PkHide
     call GAME_QUESTION
     jr PkNewPics
@@ -431,7 +434,9 @@ PkAsk:
     ld a, b
     and PAD_A
     ret z
-    ld hl, SfxClick             ; A alone: a little sound, it shows the d-pad hint
+    call PkMissed               ; A alone: after a few, A picks the right box
+    jr nc, .pick
+    ld hl, SfxClick             ; until then a little sound (the d-pad hint shows)
     jp SfxPlay
 .dpick:
     ld a, c
@@ -461,6 +466,7 @@ PkAsk:
     call PkSelXY
     jp Burst
 .wrong:
+    call PkMissed
     ld a, PKS_WRONG
     ld [wPkState], a
     ld a, PK_WRONG_T
@@ -508,6 +514,20 @@ PkRight:
     ld a, PKS_DONE
 .set:
     ld [wPkState], a
+    ret
+
+; Another miss on this question. After PK_HELP_AFTER, the princess goes to the
+; right card by herself (in a diamond, A picks it), so nobody is stuck: carry
+; clear once that help is on.
+PkMissed:
+    ld hl, wPkMiss
+    inc [hl]
+    ld a, [hl]
+    cp PK_HELP_AFTER
+    ret c
+    ld a, [wPkRight]
+    ld [wPkSel], a
+    and a
     ret
 
 PkWrong:
