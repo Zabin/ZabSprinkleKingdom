@@ -12,7 +12,7 @@ move for that stretch, otherwise a random button):
     learner  p 0.75, 0.75-1.25 s
     quick    p 0.95, 0.3-0.6 s
     masher   random buttons, random holds, no idea what the game is
-    aonly    presses only A (or B), about once a second: can she still finish?
+    aonly    presses only A (or B), about once a second: can they still finish?
 
 Each game's module in tools/games/ has bot(g, t, rng): its right move now.
 A round that hasn't ended after LIMIT seconds counts as stuck; an exception

@@ -10,7 +10,7 @@ after every round. The full plan is the "Mini-game collection plan for R" doc.
 python3 tools/build.py          # SprinkleKingdom.gbc (512 KB, MBC5 + battery save)
 pip install pyboy
 python3 tests/test_game.py      # headless PyBoy checks
-python3 tools/playbot.py        # Monte Carlo playtests: round times for every game
+python3 tools/playbot.py        # Monte Carlo playtests: round times for every game (docs/PLAYTEST.md)
 python3 tools/art.py out.png    # every picture on one sheet
 ```
 
