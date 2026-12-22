@@ -294,6 +294,7 @@ g.stop()
 print('-- every game')
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 import playbot  # noqa: E402
+import build  # noqa: E402
 for item, key, label in playbot.game_items():
     g = Game(name='each')
     g.to_hub()
@@ -354,6 +355,15 @@ check('mashing never sits in a game 3 minutes without a celebration', stuck == 0
 check('VBlank work always ends inside VBlank', not late, late[:10])
 print(f'    (masher: {games} games, {rounds} rounds, {exits} long-Start exits)')
 g.stop()
+
+# ---------------------------------------------------------------- README pictures
+print('-- README')
+_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+_readme = open(os.path.join(_root, 'README.md')).read()
+_missing = [k for k in build.GAMES
+            if not os.path.exists(os.path.join(_root, 'docs', 'screenshots', k + '.png'))
+            or f'docs/screenshots/{k}.png' not in _readme]
+check('every game has a screenshot in the README', not _missing, _missing)
 
 print(f'\n{sum(results)}/{len(results)} checks passed')
 sys.exit(0 if all(results) else 1)

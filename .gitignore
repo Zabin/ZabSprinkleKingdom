@@ -3,3 +3,4 @@ __pycache__/
 src/gen/
 *.png
 *.ram
+!docs/screenshots/*.png

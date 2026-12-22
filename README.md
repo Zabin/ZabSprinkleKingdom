@@ -4,6 +4,31 @@ A Game Boy Color collection of short mini-games for a 4-year-old: a princess,
 her unicorn friend and an ice cream castle. No reading, no losing, a sticker
 after every round. The full plan is the "Mini-game collection plan for R" doc.
 
+<!-- screenshots -->
+## Screenshots
+
+Made by `python3 tools/screenshots.py` from the current build.
+
+### Menus
+
+| | | | |
+|---|---|---|---|
+| <img src="docs/screenshots/title.png" width="160" alt="Title"><br>Title | <img src="docs/screenshots/mirror.png" width="160" alt="Mirror (look picker)"><br>Mirror (look picker) | <img src="docs/screenshots/carousel.png" width="160" alt="Carousel"><br>Carousel | <img src="docs/screenshots/celebration.png" width="160" alt="Celebration"><br>Celebration |
+| <img src="docs/screenshots/sticker-book.png" width="160" alt="Sticker book"><br>Sticker book | <img src="docs/screenshots/grownups-menu.png" width="160" alt="Grown-ups' menu"><br>Grown-ups' menu | | |
+
+### Games (28)
+
+| | | | |
+|---|---|---|---|
+| <img src="docs/screenshots/bubble.png" width="160" alt="Bubble Wand"><br>Bubble Wand | <img src="docs/screenshots/scoops.png" width="160" alt="Scoop Stack"><br>Scoop Stack | <img src="docs/screenshots/shapes.png" width="160" alt="Shape Castle"><br>Shape Castle | <img src="docs/screenshots/letters.png" width="160" alt="Letter Garden"><br>Letter Garden |
+| <img src="docs/screenshots/paint.png" width="160" alt="Paint the Unicorn"><br>Paint the Unicorn | <img src="docs/screenshots/band.png" width="160" alt="Unicorn Band"><br>Unicorn Band | <img src="docs/screenshots/letterscoop.png" width="160" alt="Letter Ice Cream"><br>Letter Ice Cream | <img src="docs/screenshots/cookies.png" width="160" alt="Cookie Cutter"><br>Cookie Cutter |
+| <img src="docs/screenshots/snacks.png" width="160" alt="Unicorn Snacks"><br>Unicorn Snacks | <img src="docs/screenshots/pattern.png" width="160" alt="Pattern Parade"><br>Pattern Parade | <img src="docs/screenshots/peekaboo.png" width="160" alt="Peekaboo Letters"><br>Peekaboo Letters | <img src="docs/screenshots/crown.png" width="160" alt="Jewel Crown"><br>Jewel Crown |
+| <img src="docs/screenshots/magicbox.png" width="160" alt="Magic Shape Box"><br>Magic Shape Box | <img src="docs/screenshots/morescoops.png" width="160" alt="More Scoops?"><br>More Scoops? | <img src="docs/screenshots/candles.png" width="160" alt="Birthday Candles"><br>Birthday Candles | <img src="docs/screenshots/parade.png" width="160" alt="Alphabet Parade"><br>Alphabet Parade |
+| <img src="docs/screenshots/stars.png" width="160" alt="Star Connect"><br>Star Connect | <img src="docs/screenshots/boop.png" width="160" alt="Wand Boop"><br>Wand Boop | <img src="docs/screenshots/dress.png" width="160" alt="Dress the Princess"><br>Dress the Princess | <img src="docs/screenshots/shop.png" width="160" alt="Ice Cream Shop"><br>Ice Cream Shop |
+| <img src="docs/screenshots/garden.png" width="160" alt="Garden Grow"><br>Garden Grow | <img src="docs/screenshots/bath.png" width="160" alt="Unicorn Bath"><br>Unicorn Bath | <img src="docs/screenshots/dance.png" width="160" alt="Dance Party"><br>Dance Party | <img src="docs/screenshots/hunt.png" width="160" alt="Shape Hunt"><br>Shape Hunt |
+| <img src="docs/screenshots/rainbow.png" width="160" alt="Rainbow Countdown"><br>Rainbow Countdown | <img src="docs/screenshots/carriage.png" width="160" alt="Royal Carriage Ride"><br>Royal Carriage Ride | <img src="docs/screenshots/trace.png" width="160" alt="Letter Trace"><br>Letter Trace | <img src="docs/screenshots/names.png" width="160" alt="Name Parade"><br>Name Parade |
+<!-- /screenshots -->
+
 ## Build and test
 
 ```
