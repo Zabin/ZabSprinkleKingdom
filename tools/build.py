@@ -28,7 +28,7 @@ ROM_SIZE = 512 * 1024
 
 # the games, in carousel order after the book and the mirror (one ROM bank each, from 2)
 GAMES = ['bubble', 'scoops', 'shapes', 'letters', 'paint', 'band',
-         'letterscoop', 'cookies', 'snacks', 'pattern', 'peekaboo', 'crown', 'magicbox', 'morescoops', 'candles', 'parade', 'stars', 'boop', 'dress', 'shop', 'garden', 'bath', 'dance', 'hunt', 'rainbow', 'carriage', 'trace']
+         'letterscoop', 'cookies', 'snacks', 'pattern', 'peekaboo', 'crown', 'magicbox', 'morescoops', 'candles', 'parade', 'stars', 'boop', 'dress', 'shop', 'garden', 'bath', 'dance', 'hunt', 'rainbow', 'carriage', 'trace', 'names']
 GEN = os.path.join(ROOT, 'src', 'gen')
 
 
@@ -140,7 +140,10 @@ def gen_kernel(defs, games):
     out += ['Jingles:', '    dw Jingle0, Jingle1' + ''.join(f', JingleG{i}' for i in range(len(games)))]
     for label, notes in TUNES.items():
         out += [f'{label}:'] + db_lines([b for n in notes for b in n]) + ['    db $FE']
-    for label, s in (('TxtNeed1', 'PLEASE USE A'), ('TxtNeed2', 'GAME BOY COLOR')):
+    for label, s in (('TxtNeed1', 'PLEASE USE A'), ('TxtNeed2', 'GAME BOY COLOR'),
+                     ('TxtParent1', 'FOR GROWN UPS'), ('TxtParent2', 'NAME'),
+                     ('TxtParent3', 'UP DOWN  LETTER'), ('TxtParent4', 'LEFT RIGHT  MOVE'),
+                     ('TxtParent5', 'START  SAVE')):
         out += [f'{label}:'] + db_lines(art.text_tiles(s, 1) + [0xFF])
     return out
 

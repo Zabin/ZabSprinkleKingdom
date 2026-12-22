@@ -263,6 +263,33 @@ check('on an original Game Boy it asks for a Game Boy Color', g.state == STATE['
 g.stop()
 
 # ---------------------------------------------------------------- VBlank budget and mashing
+# ---------------------------------------------------------------- the grown-ups' menu
+print("-- grown-ups' menu")
+g = Game(name='menu')
+g.to_hub()
+g.hold('select')
+g.tick(5)
+g.hold('b')
+g.tick(100)
+check('Select+B for under 3 seconds: still the carousel', g.state == STATE['HUB'], g.state)
+g.tick(100)
+g.let_go()
+g.tick(60)
+check('Select+B held 3 seconds opens the menu (not a game)', g.state == 9, g.state)
+for v in (18, 21, 2, 25):                       # R U B Y
+    for _ in range(v):
+        g.press('up', 2, 2)
+    g.press('right', 2, 4)
+g.press('start')
+g.wait_state('HUB', 300)
+check('Start saves the name and goes back', g.state == STATE['HUB'] and
+      [g.at('wName', i) for i in range(4)] == [18, 21, 2, 25])
+g.stop()
+g = Game(keep_save=True, name='menu')
+g.tick(30)
+check('the name is still there after a restart', [g.at('wName', i) for i in range(5)] == [18, 21, 2, 25, 0])
+g.stop()
+
 # ---------------------------------------------------------------- every game, played through
 print('-- every game')
 sys.path.insert(0, os.path.join(ROOT, 'tools'))

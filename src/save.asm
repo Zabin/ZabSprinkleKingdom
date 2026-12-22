@@ -89,7 +89,7 @@ LoadGame:
     cp 'K'
     jr nz, .bad
     ld a, [hl+]
-    cp '2'
+    cp '3'
     jr nz, .bad
     ld a, [hl+]
     cp '!'
@@ -127,7 +127,7 @@ NewSave:
     ld [hl+], a
     ld a, 'K'
     ld [hl+], a
-    ld a, '2'
+    ld a, '3'
     ld [hl+], a
     ld a, '!'
     ld [hl], a

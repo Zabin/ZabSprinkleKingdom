@@ -9,6 +9,7 @@ DEF STATE_CELEB   EQU 5
 DEF STATE_FADEOUT EQU 6
 DEF STATE_FADEIN  EQU 7
 DEF STATE_DMG     EQU 8
+DEF STATE_PARENT  EQU 9
 
 DEF NUM_STICKERS  EQU 160       ; room in the save for this many stickers
 DEF NUM_GAMES     EQU 32
@@ -92,7 +93,9 @@ wBurstY:: ds 1
 wBurstX:: ds 1
 wPaintLast:: ds 1
 wHuntLast:: ds 1
-wSplit:: ds 1                   ; 1: rows 0-1 don't scroll (see the STAT interrupt)                ; Shape Hunt: the layout last time               ; Paint the Unicorn: the picture last time
+wSplit:: ds 1
+wParentHold:: ds 1              ; frames of Select+B held on the carousel
+wParentSel:: ds 1               ; the name letter being changed                   ; 1: rows 0-1 don't scroll (see the STAT interrupt)                ; Shape Hunt: the layout last time               ; Paint the Unicorn: the picture last time
 
 wSCX:: ds 1
 wSCY:: ds 1
@@ -140,13 +143,14 @@ wTitleT:: ds 1
 
 ; ---- the save block (copied to and from battery RAM) ----
 wSave::
-wMagic:: ds 4                   ; "SK2!"
+wMagic:: ds 4                   ; "SK3!"
 wStickers:: ds NUM_STICKERS     ; how many of each sticker
 wLookHair:: ds 1
 wLookSkin:: ds 1
 wLookDress:: ds 1
 wLastItem:: ds 1                ; the carousel item in front last time
 wRounds:: ds NUM_GAMES          ; rounds finished per game (to 255)
+wName:: ds 8                    ; R's name from the grown-ups' menu: 1-26 = A-Z, 0 = none
 wSaveEnd::
 DEF SAVE_LEN EQU wSaveEnd - wSave
 

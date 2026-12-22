@@ -774,6 +774,10 @@ PickMatch:
 .new:
     ld a, b
     ld [wPmLast], a
+    ; fall through
+; The same, with the right item given: B (from 0).
+PickMatchItem:
+    ld a, b
     ld [wTmp + 1], a            ; the right item
     ld a, [wPkMode]
     and a

@@ -51,6 +51,10 @@ Bunny Quest) that now knows ROM banks.
 - **Royal Carriage Ride:** A rings the bell; at each fork Up or Down picks
   who to visit.
 - **Letter Trace:** press the way the arrow points to draw each stroke.
+- **Name Parade:** R's name with one letter missing; pick the letter that goes
+  back (UNICORN until a name is set).
+- **Grown-ups' menu:** on the carousel, hold Select and B for 3 seconds.
+  Up/Down changes a letter of R's name, Left/Right moves, Start saves.
 - **Mirror:** pick hair, skin and dress colours (Up/Down row, Left/Right colour, A done).
 - **Sticker book:** the heart moves with the d-pad; A plays a sticker.
 - **Anywhere:** hold Start for 2 seconds to go back to the carousel.
@@ -61,4 +65,4 @@ Phase 1: kernel, title, carousel, look picker, sticker book, Bubble Wand.
 Phase 2 (in progress): the rest of the catalogue in the plan doc. Batch 1 adds
 Scoop Stack, Shape Castle, Letter Garden, Paint the Unicorn and Unicorn Band;
 batch 2 the other letter, shape and counting games above; batch 3 the play games; batch 4 Shape Hunt, Rainbow Countdown, Royal
-Carriage Ride and Letter Trace.
+Carriage Ride and Letter Trace; batch 5 the grown-ups' menu and Name Parade.

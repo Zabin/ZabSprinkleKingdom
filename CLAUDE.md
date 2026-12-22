@@ -68,4 +68,6 @@ tools/playbot.py   Monte Carlo playtests: every game x 4 player types x levels 1
   VBlank has started late (a long frame), rather than run it on screen.
 - Pictures that load while the screen is on go through the kernel's GDMA
   queue (QueueDma); art for it must be ALIGN 16.
-- Save magic "SK2!": change it when the save block changes.
+- Save magic "SK3!" (adds wName): change it when the save block changes.
+- States: 0-8 as before, 9 the grown-ups' menu (src/parent.asm, bank 1),
+  opened by holding Select+B for 3 s on the carousel.

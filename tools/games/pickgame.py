@@ -43,7 +43,7 @@ def bg_map(mode):
 
 def make(label, key, bg, accent, light, prompts, choices, levels, stickers, icon,
          mode='row', prompt_count=1, palettes=None, jingle=None, tune=None, question=None,
-         questions=None, fixpal=False, scene=None):
+         questions=None, fixpal=False, scene=None, enter_extra=''):
     """questions: per level, a list of (prompt items, choice items, right choice);
     the engine picks one at random (PickTable) instead of making a match.
     fixpal: each item keeps its own colours. scene: optional (tiles, map, attrs)
@@ -96,6 +96,7 @@ def make(label, key, bg, accent, light, prompts, choices, levels, stickers, icon
     ld [wPmLast], a
     ld a, {1 if fixpal else 0}
     ld [wPmFixPal], a
+{enter_extra}
     call PickEnter
     ld hl, {tune or 'TunePick'}
     jp MusicPlay

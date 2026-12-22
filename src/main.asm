@@ -128,13 +128,38 @@ RunState:
     jp hl
 
 StateTable:
-    dw StTitle, StHub, StLook, StBook, StGame, CelebUpdate, StFadeOut, StFadeIn, StDmg
+    dw StTitle, StHub, StLook, StBook, StGame, CelebUpdate, StFadeOut, StFadeIn, StDmg, StParent
 
 StTitle:
     ld a, 1
     call SetBank
     jp TitleUpdate
 StHub:
+    ld a, [wJoyHeld]            ; Select and B held 3 seconds: the grown-ups' menu
+    and PAD_SELECT | PAD_B
+    cp PAD_SELECT | PAD_B
+    jr z, .parent
+    xor a
+    ld [wParentHold], a
+    jr .hub
+.parent:
+    ld hl, wParentHold
+    inc [hl]
+    ld a, [hl]
+    cp 180
+    jr c, .hub
+    xor a
+    ld [hl], a
+    ld a, STATE_PARENT
+    jp GoTo
+.hub:
+    ld a, [wJoyHeld]            ; with Select held, B is only for the menu
+    and PAD_SELECT
+    jr z, .go
+    ld a, [wJoyPressed]
+    and ~(PAD_A | PAD_B)
+    ld [wJoyPressed], a
+.go:
     ld a, 1
     call SetBank
     jp HubUpdate
@@ -245,7 +270,16 @@ GoNow:
     jp hl
 
 EnterTable:
-    dw EnTitle, EnHub, EnLook, EnBook, EnGame
+    dw EnTitle, EnHub, EnLook, EnBook, EnGame, EnHub, EnHub, EnHub, EnHub, EnParent
+
+EnParent:
+    ld a, 1
+    call SetBank
+    jp ParentEnter
+StParent:
+    ld a, 1
+    call SetBank
+    jp ParentUpdate
 
 EnTitle:
     ld a, 1
@@ -1244,6 +1278,7 @@ INCLUDE "title.asm"
 INCLUDE "hub.asm"
 INCLUDE "look.asm"
 INCLUDE "book.asm"
+INCLUDE "parent.asm"
 INCLUDE "gen/bank1.inc"
 
 INCLUDE "gen/games.inc"
