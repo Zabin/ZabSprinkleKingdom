@@ -28,7 +28,7 @@ ROM_SIZE = 512 * 1024
 
 # the games, in carousel order after the book and the mirror (one ROM bank each, from 2)
 GAMES = ['bubble', 'scoops', 'shapes', 'letters', 'paint', 'band',
-         'letterscoop', 'cookies', 'snacks', 'pattern', 'peekaboo', 'crown', 'magicbox', 'morescoops', 'candles', 'parade', 'stars', 'boop', 'dress', 'shop', 'garden', 'bath', 'dance']
+         'letterscoop', 'cookies', 'snacks', 'pattern', 'peekaboo', 'crown', 'magicbox', 'morescoops', 'candles', 'parade', 'stars', 'boop', 'dress', 'shop', 'garden', 'bath', 'dance', 'hunt', 'rainbow', 'carriage', 'trace']
 GEN = os.path.join(ROOT, 'src', 'gen')
 
 

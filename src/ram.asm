@@ -90,7 +90,9 @@ wDotX:: ds 1
 wBurstT:: ds 1
 wBurstY:: ds 1
 wBurstX:: ds 1
-wPaintLast:: ds 1               ; Paint the Unicorn: the picture last time
+wPaintLast:: ds 1
+wHuntLast:: ds 1
+wSplit:: ds 1                   ; 1: rows 0-1 don't scroll (see the STAT interrupt)                ; Shape Hunt: the layout last time               ; Paint the Unicorn: the picture last time
 
 wSCX:: ds 1
 wSCY:: ds 1

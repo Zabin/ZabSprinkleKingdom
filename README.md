@@ -44,6 +44,13 @@ Bunny Quest) that now knows ROM banks.
 - **Garden Grow:** Left/Right picks a pot, A waters it until it blooms.
 - **Unicorn Bath:** any button scrubs; the sponge goes from spot to spot.
 - **Dance Party:** press the arrow (or A) the unicorn shows; any press dances.
+- **Shape Hunt:** the d-pad hops the magnifying glass round the castle wall,
+  A checks a thing; find every shape like the one in the corner.
+- **Rainbow Countdown:** A counts 5 to 1, then Up/Down steers the unicorn
+  over the rainbow to catch stars.
+- **Royal Carriage Ride:** A rings the bell; at each fork Up or Down picks
+  who to visit.
+- **Letter Trace:** press the way the arrow points to draw each stroke.
 - **Mirror:** pick hair, skin and dress colours (Up/Down row, Left/Right colour, A done).
 - **Sticker book:** the heart moves with the d-pad; A plays a sticker.
 - **Anywhere:** hold Start for 2 seconds to go back to the carousel.
@@ -53,4 +60,5 @@ Bunny Quest) that now knows ROM banks.
 Phase 1: kernel, title, carousel, look picker, sticker book, Bubble Wand.
 Phase 2 (in progress): the rest of the catalogue in the plan doc. Batch 1 adds
 Scoop Stack, Shape Castle, Letter Garden, Paint the Unicorn and Unicorn Band;
-batch 2 the other letter, shape and counting games above; batch 3 the play games.
+batch 2 the other letter, shape and counting games above; batch 3 the play games; batch 4 Shape Hunt, Rainbow Countdown, Royal
+Carriage Ride and Letter Trace.

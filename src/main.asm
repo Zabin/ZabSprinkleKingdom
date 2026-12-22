@@ -24,6 +24,15 @@ SECTION "VBlank interrupt", ROM0[$0040]
     pop af
     reti
 
+; Line 16 (just under the dots): the rest of the screen takes wSCX, so a game
+; can scroll its picture while the top two rows stay put (wSplit = 1).
+SECTION "STAT interrupt", ROM0[$0048]
+    push af
+    ld a, [wSCX]
+    ldh [rSCX], a
+    pop af
+    reti
+
 SECTION "Entry", ROM0[$0100]
     nop
     jp Start
@@ -77,9 +86,13 @@ Start:
     ld a, $FF
     ld [wJoyHeld], a
 
+    ld a, 16
+    ldh [rLYC], a
+    ld a, $40                   ; the STAT interrupt at LY = LYC
+    ldh [rSTAT], a
     xor a
     ldh [rIF], a
-    ld a, 1                     ; VBlank interrupt only
+    ld a, 3                     ; VBlank and STAT (line 16) interrupts
     ldh [rIE], a
     ei
     ld a, STATE_TITLE
@@ -87,6 +100,9 @@ Start:
 
 MainLoop:
     call WaitVBlank
+    ldh a, [rLY]                ; woken late (a long frame): skip the screen
+    cp 144                      ; work this time, it waits for the next VBlank
+    jr c, AfterVBlank
     call $FF80                  ; sprites to the screen
     call VBlankWork
 AfterVBlank:                    ; (the tests check the VBlank work ends in time here)
@@ -188,6 +204,8 @@ GoNow:
     xor a
     ld [wSCX], a
     ld [wSCY], a
+    ld [wSplit], a
+    ld [wDotPend], a
     ldh [rSCX], a
     ldh [rSCY], a
     ld [wJobOn], a
@@ -427,7 +445,12 @@ PutText:
 
 ; ---------------------------------------------------------------- VBlank work
 VBlankWork:
+    ld a, [wSplit]              ; split: the top band doesn't scroll
+    and a
     ld a, [wSCX]
+    jr z, .scx
+    xor a
+.scx:
     ldh [rSCX], a
     ld a, [wSCY]
     ldh [rSCY], a
@@ -966,13 +989,16 @@ SetBank:
     ld [MBC_ROMB0], a
     ret
 
+; Wait for the start of the next VBlank (a frame that ran long waits for the
+; one after, rather than working at the top of the screen).
 WaitVBlank:
+    xor a
+    ldh [hVBlank], a
+.wait:
     halt
     ldh a, [hVBlank]
     and a
-    jr z, WaitVBlank
-    xor a
-    ldh [hVBlank], a
+    jr z, .wait
     ret
 
 LcdOff:

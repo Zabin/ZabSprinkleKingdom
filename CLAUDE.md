@@ -62,6 +62,10 @@ tools/playbot.py   Monte Carlo playtests: every game x 4 player types x levels 1
   is a pick game), add the key to GAMES in build.py. The build gives it the
   next bank, its carousel slot, game number GAME_<KEY>, its stickers
   STK_FIRST_<KEY>/STK_COUNT_<KEY> and its jingle. Then run playbot for it.
+- Scrolling games set `wSplit` = 1: the STAT interrupt at line 16 applies
+  `wSCX` below the dots row, so the dots stay put (the kernel clears it on
+  every new screen). The main loop skips screen work if it wakes after
+  VBlank has started late (a long frame), rather than run it on screen.
 - Pictures that load while the screen is on go through the kernel's GDMA
   queue (QueueDma); art for it must be ALIGN 16.
 - Save magic "SK2!": change it when the save block changes.
