@@ -19,6 +19,28 @@ python3 tools/art.py out.png    # every picture on one sheet
 No other toolchain: `tools/asm.py` is a small RGBDS-style assembler (from
 Bunny Quest) that now knows ROM banks.
 
+## Playtesting
+
+![Places the explorer reached: Bubble Wand at levels 1 to 3, a celebration, the sticker book, the carousel, the mirror and the title](docs/explore-sheet.png)
+
+*What `tools/explore.py` reached in 15 minutes (about 8 hours of play, Dec 22, 2026).*
+
+- **Explorer:** keeps a save state for each new situation (screen, game,
+  level, rounds finished, stickers, how far into the round) and plays on from
+  the rarely tried ones, as a toddler or as the slow-learner bot. It reaches
+  all three Bubble Wand levels and a fuller sticker book in minutes.
+  `--sheet FILE.png` saves a picture like the one above.
+- **Checks every frame:** the CPU stays in ROM, VBlank work ends in time, the
+  save stays valid, stickers and rounds never go down, a round with plenty of
+  presses always ends, and the screen never sits one flat colour. The bots in
+  `playbot.py` run the same checks.
+- **Replays:** a run that breaks a rule is saved as the buttons of every frame
+  from power-on, shrunk, and played back with `python3 tools/explore.py --replay FILE`.
+  Keep a found bug's replay in `tests/replays/` and set its `status` to `fixed`
+  once it is fixed.
+- **New games:** add a line to `PROGRESS` in `tools/explore.py` (the game's
+  bank and its progress byte) so the explorer can tell a half-done round apart.
+
 ## How to play
 
 - **Carousel:** Left/Right turns it, A climbs on. Each item plays its own jingle.
