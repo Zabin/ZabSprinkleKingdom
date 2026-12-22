@@ -4,6 +4,17 @@ A Game Boy Color collection of short mini-games for a 4-year-old: a princess,
 her unicorn friend and an ice cream castle. No reading, no losing, a sticker
 after every round. The full plan is the "Mini-game collection plan for R" doc.
 
+<!-- screenshots -->
+## Screenshots
+
+Made by `python3 tools/screenshots.py` from the current build.
+
+| | | |
+|---|---|---|
+| <img src="docs/screenshots/title.png" width="160" alt="Title"><br>Title | <img src="docs/screenshots/mirror.png" width="160" alt="Mirror (look picker)"><br>Mirror (look picker) | <img src="docs/screenshots/carousel.png" width="160" alt="Carousel"><br>Carousel |
+| <img src="docs/screenshots/bubble.png" width="160" alt="Bubble Wand"><br>Bubble Wand | <img src="docs/screenshots/celebration.png" width="160" alt="Celebration"><br>Celebration | <img src="docs/screenshots/sticker-book.png" width="160" alt="Sticker book"><br>Sticker book |
+<!-- /screenshots -->
+
 ## Build and test
 
 ```
@@ -14,6 +25,7 @@ python3 tools/playbot.py        # slow-learner and masher bots: round times
 python3 tools/explore.py        # save-state explorer: goes deep, checks every frame
 python3 tests/test_replays.py   # replays exact, every rule can break, saved replays
 python3 tools/art.py out.png    # every picture on one sheet
+python3 tools/screenshots.py    # README pictures (docs/screenshots)
 ```
 
 No other toolchain: `tools/asm.py` is a small RGBDS-style assembler (from
