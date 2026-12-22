@@ -169,3 +169,14 @@ SfxTick:
     ld a, h
     ld [wSfxPtrHi], a
     ret
+
+; A drum on the noise channel: A = its NR43 value (lower = higher pitch, $50-$70 is a tom).
+SfxDrum:
+    ldh [rNR43], a
+    xor a
+    ldh [rNR41], a
+    ld a, $F2                   ; loud, quick fade
+    ldh [rNR42], a
+    ld a, $80
+    ldh [rNR44], a
+    ret

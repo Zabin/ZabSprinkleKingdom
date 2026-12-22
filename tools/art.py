@@ -449,6 +449,8 @@ def kernel_obj():
         ('CONFETTI', sum((obj_tiles(confetti(k)) for k in range(3)), [])),
         ('HEART', obj_tiles(heart_cursor())),
         ('UNICORN', obj_tiles(unicorn())),
+        ('DOT_EMPTY', [tile8(dots()[0].p, 0, 0)]),
+        ('DOT_FULL', [tile8(dots()[1].p, 0, 0)]),
     ]
     return parts
 

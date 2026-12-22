@@ -46,6 +46,9 @@ BubbleWand:
     jp BubbleUpdate
     db STK_FIRST_BUBBLE, STK_COUNT_BUBBLE
     db GAME_BUBBLE
+    ret                         ; (no questions: not a pick game)
+    nop
+    nop
 
 BubbleEnter:
     ld hl, $8000

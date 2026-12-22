@@ -15,15 +15,9 @@ DEF KIND_WRAPPED EQU 3
 DEF HUB_TURN     EQU 16         ; frames per turn (4 px a frame)
 DEF HUB_ARROWS   EQU 240        ; idle frames before the arrows blink
 
-; kind, bank (games), icon, jingle
-HubItems:
-    db KIND_BOOK, 0, ICON_BOOK, 0
-    db KIND_LOOK, 0, ICON_MIRROR, 1
-    db KIND_GAME, BANK(BubbleWand), ICON_BUBBLES, 2
-    db KIND_WRAPPED, 0, ICON_GIFT, 3
-    db KIND_WRAPPED, 0, ICON_GIFT, 3
-HubItemsEnd:
-DEF NUM_ITEMS EQU (HubItemsEnd - HubItems) / 4
+; HubItems (gen/hubitems.inc, made by build.py): 8 bytes each:
+; kind, game bank, jingle, icon bank, icon picture (dw), icon palette (dw)
+DEF HUB_ITEM EQU 8
 
 HubEnter:
     ld hl, $8000
@@ -57,7 +51,50 @@ HubEnter:
     ld [wHubShake], a
     ld a, $FF
     ld [wHubQueue], a
-    ld c, -1                    ; draw the four slots: offsets -1 to 2
+    ld b, 0                     ; each slot's map: its own 16 tiles, palette 1 + slot
+.slotmap:
+    ld a, b
+    add a, a
+    add a, a
+    add a, a
+    add a, 4 * 32 + 2
+    ld l, a
+    ld h, HIGH(MAP0)
+    ld a, b
+    swap a
+    add a, ICON_TILE0
+    ld c, a
+    ld e, 4
+.srow:
+    push hl
+    ld d, 4
+.scol:
+    ld a, c
+    ld [hl], a
+    inc c
+    ld a, 1
+    ldh [rVBK], a
+    ld a, b
+    inc a
+    ld [hl+], a
+    xor a
+    ldh [rVBK], a
+    dec d
+    jr nz, .scol
+    pop hl
+    ld a, l
+    add a, 32
+    ld l, a
+    ld a, h
+    adc a, 0
+    ld h, a
+    dec e
+    jr nz, .srow
+    inc b
+    ld a, b
+    cp 4
+    jr nz, .slotmap
+    ld c, -1                    ; the four slots' pictures: offsets -1 to 2
 .slots:
     push bc
     ld a, c
@@ -70,12 +107,12 @@ HubEnter:
     ld a, b
     ld b, c
     call HubSlotPrep
-    call DoJob
     pop bc
     inc c
     ld a, c
     cp 3
     jr nz, .slots
+    call DmaFlush
     call HubScx
     ld a, [wSCX]
     ldh [rSCX], a
@@ -105,7 +142,8 @@ HubScx:
     ld [wSCX], a
     ret
 
-; Item A into slot B (0-3): fill the job buffer and set the slot's palette (1 + slot).
+; Item A into slot B (0-3): queue its picture into the slot's tiles and set
+; the slot's palette (1 + slot).
 HubSlotPrep:
     ld [wTmp + 6], a
     ld a, b
@@ -113,58 +151,53 @@ HubSlotPrep:
     ld a, [wTmp + 6]
     add a, a
     add a, a
+    add a, a
     ld e, a
     ld d, 0
-    ld hl, HubItems + 2
+    ld hl, HubItems + 3
     add hl, de
-    ld a, [hl]
-    ld [wTmp + 4], a            ; icon
+    ld a, [hl+]
+    ld [wTmp + 4], a            ; icon bank
+    ld a, [hl+]
+    ld e, a
+    ld a, [hl+]
+    ld d, a
+    push de                     ; picture
+    ld a, [hl+]
+    ld e, a
+    ld d, [hl]                  ; palette
+    ld a, [wTmp + 5]
+    inc a
+    ld c, a
+    ld b, 1
+    ld a, [wTmp + 4]
+    call SetPalsFromBank
+    pop hl
+    ld a, [wTmp + 5]
     swap a
     add a, ICON_TILE0
-    ld hl, wJobTiles
-    ld c, 16
-.t:
-    ld [hl+], a
-    inc a
-    dec c
-    jr nz, .t
-    ld a, [wTmp + 5]
-    inc a
-    ld hl, wJobAttrs
-    ld c, 16
-.a:
-    ld [hl+], a
-    dec c
-    jr nz, .a
-    ld a, [wTmp + 5]
-    add a, a
-    add a, a
-    add a, a
-    add a, 4 * 32 + 2
-    ld [wJobDst], a
-    ld a, HIGH(MAP0)
-    ld [wJobDst + 1], a
-    ld a, 4
-    ld [wJobW], a
-    ld [wJobH], a
-    ld a, [wTmp + 4]
-    add a, a
-    add a, a
-    add a, a
     ld e, a
     ld d, 0
-    ld hl, IconPals
-    add hl, de
-    ld d, h
-    ld e, l
-    ld a, [wTmp + 5]
-    inc a
-    ld b, 1
-    jp SetPals
+    sla e
+    rl d
+    sla e
+    rl d
+    sla e
+    rl d
+    sla e
+    rl d
+    ld a, d
+    add a, $80
+    ld d, a
+    ld b, 15
+    ld c, 0
+    ld a, [wTmp + 4]
+    jp QueueDma
 
 ; HL = the record of the item in front.
 HubFront:
     ld a, [wHubSel]
+    add a, a
     add a, a
     add a, a
     ld e, a
@@ -228,8 +261,6 @@ HubUpdate:
     ld a, b
     ld b, c
     call HubSlotPrep
-    ld a, 1
-    ld [wJobOn], a
     ld hl, wHubPos
     dec [hl]
     ld a, -1
@@ -264,11 +295,8 @@ HubUpdate:
     ld a, b
     ld b, c
     call HubSlotPrep
-    ld a, 1
-    ld [wJobOn], a
 .jingle:
     call HubFront
-    inc hl
     inc hl
     inc hl
     ld a, [hl]
@@ -298,8 +326,13 @@ HubUpdate:
     pop bc
     ld a, b
     cp KIND_BOOK
+    jr nz, .notbook
+    xor a
+    ld [wBookPage], a
+    ld [wBookSel], a
     ld a, STATE_BOOK
-    jp z, GoTo
+    jp GoTo
+.notbook:
     ld a, b
     cp KIND_LOOK
     ld a, STATE_LOOK

@@ -37,7 +37,7 @@ def defs():
 
 
 D = defs()
-NUM_ITEMS = 5
+NUM_ITEMS = D['NUM_ITEMS']
 GAME_BASE = SYMS['wGame']
 
 
@@ -95,21 +95,28 @@ print('-- carousel')
 check('Bubble Wand is in front the first time', g['wHubSel'] == 2)
 
 
+def slot_ok(g, off):
+    """The slot at offset off from the front shows its item's icon: the slot's
+    map points at its own tiles, and those tiles hold the item's picture."""
+    sel = (g['wHubSel'] + off) % NUM_ITEMS
+    rec = SYMS['HubItems'] + sel * 8
+    ibank = g.m[1, rec + 3]
+    icon = g.m[1, rec + 4] | g.m[1, rec + 5] << 8
+    slot = (g['wHubPos'] + off) & 3
+    tile = D['ICON_TILE0'] + slot * 16
+    if g.m[0x9800 + 4 * 32 + slot * 8 + 2] != tile:
+        return False
+    vram = [g.m[0x8000 + tile * 16 + i] for i in range(64)]
+    rom = [g.m[ibank, icon + i] for i in range(64)]
+    return vram == rom
+
+
 def front_ok(g):
-    """The front slot's map tiles are the front item's icon."""
-    sel = g['wHubSel']
-    icon = [D['ICON_BOOK'], D['ICON_MIRROR'], D['ICON_BUBBLES'], D['ICON_GIFT'], D['ICON_GIFT']][sel]
-    slot = g['wHubPos'] & 3
-    addr = 0x9800 + 4 * 32 + slot * 8 + 2
-    want = D['ICON_TILE0'] + icon * 16
-    return g.m[addr] == want and g.m[addr + 3 * 32 + 3] == want + 15
+    return slot_ok(g, 0)
 
 
 def side_ok(g, off):
-    sel = (g['wHubSel'] + off) % NUM_ITEMS
-    icon = [D['ICON_BOOK'], D['ICON_MIRROR'], D['ICON_BUBBLES'], D['ICON_GIFT'], D['ICON_GIFT']][sel]
-    slot = (g['wHubPos'] + off) & 3
-    return g.m[0x9800 + 4 * 32 + slot * 8 + 2] == D['ICON_TILE0'] + icon * 16
+    return slot_ok(g, off)
 
 
 ok_turns, ok_scx, ok_sides = True, True, True
@@ -133,12 +140,6 @@ for _ in range(40):
     if g['wHubMoveT'] == 0:
         break
 check('a turn plays a jingle when it lands', g['wSfxPtrHi'] != 0)
-while g['wHubSel'] != 3:
-    g.press('right')
-    g.tick(24)
-g.press('a')
-g.tick(10)
-check('a wrapped gift does not open (the unicorn shakes)', g.state == STATE['HUB'] and g['wHubShake'] > 0)
 g.stop()
 
 # ---------------------------------------------------------------- Bubble Wand
@@ -262,6 +263,20 @@ check('on an original Game Boy it asks for a Game Boy Color', g.state == STATE['
 g.stop()
 
 # ---------------------------------------------------------------- VBlank budget and mashing
+# ---------------------------------------------------------------- every game, played through
+print('-- every game')
+sys.path.insert(0, os.path.join(ROOT, 'tools'))
+import playbot  # noqa: E402
+for item, key, label in playbot.game_items():
+    g = Game(name='each')
+    g.to_hub()
+    secs, how = playbot.play_round(g, item, key, playbot.Player('learner', random.Random(7)))
+    got = [i for i in range(D['NUM_STICKERS_USED']) if g.at('wStickers', i)]
+    first, count = D[f'STK_FIRST_{key.upper()}'], D[f'STK_COUNT_{key.upper()}']
+    check(f'{label}: a player finishes a round ({secs:.0f} s) and gets one of its stickers',
+          how == 'done' and len(got) == 1 and first <= got[0] < first + count, (secs, how, got, first, count))
+    g.stop()
+
 print('-- masher')
 g = Game(name='masher')
 late = []

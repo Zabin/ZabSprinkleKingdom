@@ -18,6 +18,14 @@ TitleEnter:
     xor a
     ld b, 2
     call SetPals
+    ld a, 1                     ; the crown, into sticker slot 0
+    ldh [rVBK], a
+    ld hl, $8000 + STICKER_TILE0 * 16
+    ld de, TitleCrown
+    ld bc, TitleCrownEnd - TitleCrown
+    call MemCopy
+    xor a
+    ldh [rVBK], a
     xor a
     ld [wTitleT], a
     ld hl, TuneTitle

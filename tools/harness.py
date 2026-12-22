@@ -33,6 +33,7 @@ class Game:
         self.pb.set_emulation_speed(0)
         self.m = self.pb.memory
         self.frames = 0
+        self.base = SYMS['wGame']
         self.held = set()
         self.tick(120)              # the boot ROM takes about 70 frames
 
@@ -41,6 +42,9 @@ class Game:
 
     def __setitem__(self, name, value):
         self.m[SYMS[name]] = value
+
+    def set_at(self, name, off, value):
+        self.m[SYMS[name] + off] = value
 
     def at(self, name, off):
         return self.m[SYMS[name] + off]

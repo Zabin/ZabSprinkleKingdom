@@ -33,6 +33,11 @@ DEF rOBP1  EQU $FF49
 DEF rWY    EQU $FF4A
 DEF rWX    EQU $FF4B
 DEF rVBK   EQU $FF4F   ; CGB: VRAM bank (1 = tile attributes)
+DEF rHDMA1 EQU $FF51   ; CGB: VRAM DMA source high
+DEF rHDMA2 EQU $FF52   ;   source low (16-byte aligned)
+DEF rHDMA3 EQU $FF53   ;   destination high (in VRAM)
+DEF rHDMA4 EQU $FF54   ;   destination low
+DEF rHDMA5 EQU $FF55   ;   length/16 - 1; bit 7 clear = copy now
 DEF rBCPS  EQU $FF68   ; CGB: background palette index
 DEF rBCPD  EQU $FF69
 DEF rOCPS  EQU $FF6A   ; CGB: sprite palette index

@@ -1,9 +1,10 @@
 ; book.asm - the sticker book (bank 1).
 ;
-; Six stickers to a page, 3 across and 2 down. A sticker R has shows in its
-; colours with "x2" and so on under it when there are more; one still to
-; find shows as a grey shadow. The heart moves with the d-pad; A on a sticker
-; plays its sound and makes it sparkle. Hold Start to go back.
+; Six stickers to a page, 3 across and 2 down, in the order of the sticker
+; table. A sticker R has shows in its colours, with "x2" and so on under it
+; when there are more; one still to find shows as a grey shadow. The heart
+; moves with the d-pad, and walking off the left or right edge turns the page.
+; A on a sticker plays its sound and makes it sparkle. Hold Start to go back.
 
 DEF BOOK_COLS EQU 3
 DEF BOOK_PER_PAGE EQU 6
@@ -21,61 +22,83 @@ BookEnter:
     ld a, 7
     ld b, 1
     call SetPals
-    ld b, 0                     ; sticker k on this page
+    ld b, 0
 .sticker:
-    push bc
-    ; its palette: the sticker's colours on the page colour, or grey
     ld a, b
+    ld [wTmp + 5], a            ; k: place on the page
+    call BookId
+    jp c, .next
+    ld [wTmp + 6], a            ; sticker id
+    call StickerInfo            ; A = bank, HL = picture, DE = palette
+    ld [wTmp + 7], a
+    ld a, e
+    ld [wTmp + 2], a
+    ld a, d
+    ld [wTmp + 3], a
+    ; its picture into slot k of VRAM bank 1
+    ld d, h
+    ld e, l
+    ld a, [wTmp + 5]
+    swap a
+    add a, STICKER_TILE0
+    ld l, a
+    ld h, 0
+    add hl, hl
+    add hl, hl
+    add hl, hl
+    add hl, hl
+    ld bc, $8000
+    add hl, bc
+    ld a, 1
+    ldh [rVBK], a
+    ld bc, 256
+    ld a, [wTmp + 7]
+    call CopyFromBank
+    xor a
+    ldh [rVBK], a
+    ; owned: its own colours on the page colour (palette k + 1); not yet: grey (7)
+    ld a, [wTmp + 6]
     ld e, a
     ld d, 0
     ld hl, wStickers
     add hl, de
     ld a, [hl]
     and a
-    jr z, .grey
-    ld a, b
-    add a, a
-    add a, a
-    add a, a
-    ld e, a
-    ld d, 0
-    ld hl, StickerPals + 2
-    add hl, de
-    ld d, h
-    ld e, l
-    ld a, b
+    ld a, 7
+    jr z, .pal
+    ld a, [wTmp + 5]
     inc a
     add a, a
     add a, a
     add a, a
     ld l, a
     ld h, 0
-    push de
     ld de, wPalTarget
     add hl, de
-    pop de
     ld a, LOW(BOOK_BG)
     ld [hl+], a
     ld a, HIGH(BOOK_BG)
     ld [hl+], a
+    ld a, [wTmp + 2]
+    add a, 2
+    ld e, a
+    ld a, [wTmp + 3]
+    adc a, 0
+    ld d, a
     ld bc, 6
-    call MemCopy
-    pop bc
-    push bc
-    ld a, b
+    ld a, [wTmp + 7]
+    call CopyFromBank
+    ld a, [wTmp + 5]
     inc a
-    jr .pal
-.grey:
-    ld a, 7
 .pal:
-    ld [wTmp + 2], a            ; palette for this sticker
-    pop bc
-    push bc
-    call BookSpot                ; HL = its map address
-    ld a, b
+    ld [wTmp + 4], a
+    ld a, [wTmp + 5]
+    ld b, a
+    call BookSpot               ; HL = its map address
+    ld a, [wTmp + 5]
     swap a
     add a, STICKER_TILE0
-    ld [wTmp + 3], a            ; first tile
+    ld [wTmp + 1], a            ; its first tile
     ld c, 0                     ; tile row 0-3
 .trow:
     push hl
@@ -93,12 +116,12 @@ BookEnter:
     and 1
     add a, e
     ld e, a
-    ld a, [wTmp + 3]
+    ld a, [wTmp + 1]
     add a, e
     ld [hl], a
     ld a, 1
     ldh [rVBK], a
-    ld a, [wTmp + 2]
+    ld a, [wTmp + 4]
     or OAM_BANK1                ; the same bit picks VRAM bank 1 for tiles
     ld [hl+], a
     xor a
@@ -115,17 +138,17 @@ BookEnter:
     cp 4
     jr nz, .trow
     ; the count under it, from 2 on: "x2"
-    pop bc
-    push bc
-    ld a, b
+    ld a, [wTmp + 6]
     ld e, a
     ld d, 0
     ld hl, wStickers
     add hl, de
     ld a, [hl]
     cp 2
-    jr c, .nocount
+    jr c, .next
     ld [wTmp + 4], a
+    ld a, [wTmp + 5]
+    ld b, a
     call BookSpot
     ld de, 32 * 4 + 1
     add hl, de
@@ -150,21 +173,37 @@ BookEnter:
     ld a, b
     add a, FONT_0
     ld [hl], a
-.nocount:
-    pop bc
-    inc b
-    ld a, b
+.next:
+    ld a, [wTmp + 5]
+    inc a
+    ld b, a
     cp BOOK_PER_PAGE
     jp nz, .sticker
     ld a, 1
     ld [wPalDirty], a
     xor a
-    ld [wBookSel], a
     ld [wBookSpark], a
     ld hl, TuneTitle
     jp MusicPlay
 
-; HL = map address of sticker B's top-left tile.
+; A = the sticker id at place B on this page; carry if there is none.
+BookId:
+    ld a, [wBookPage]
+    ld c, a
+    add a, a
+    add a, c
+    add a, a
+    add a, b
+    cp NUM_STICKERS_USED
+    ccf
+    ret
+
+; Carry set if this page is the last.
+BookLastPage:
+    ld b, BOOK_PER_PAGE
+    jp BookId
+
+; HL = map address of place B's top-left tile.
 BookSpot:
     ld a, b
     ld hl, MAP0 + 32 * 3 + 2
@@ -184,32 +223,78 @@ BookSpot:
 
 BookUpdate:
     ld a, [wJoyPressed]
-    ld b, a
+    ld [wTmp], a
     ld a, [wBookSel]
     ld c, a
-    bit 4, b
+    ld a, [wTmp]
+    bit 4, a
     jr z, .notright
     ld a, c
-    cp BOOK_PER_PAGE - 1
-    jr z, .notright
-    inc c
+    cp 2
+    jr z, .nextpage
+    cp 5
+    jr z, .nextpage
+    inc a
+    ld b, a
+    push bc
+    call BookId
+    pop bc
+    jr c, .notright
+    ld c, b
+    jr .notright
+.nextpage:
+    push bc
+    call BookLastPage
+    pop bc
+    jr c, .notright
+    ld hl, wBookPage
+    inc [hl]
+    ld a, c
+    sub 2
+    ld [wBookSel], a
+    jr .turn
 .notright:
-    bit 5, b
+    ld a, [wTmp]
+    bit 5, a
     jr z, .notleft
     ld a, c
     and a
-    jr z, .notleft
+    jr z, .prevpage
+    cp 3
+    jr z, .prevpage
     dec c
+    jr .notleft
+.prevpage:
+    ld a, [wBookPage]
+    and a
+    jr z, .notleft
+    dec a
+    ld [wBookPage], a
+    ld a, c
+    add a, 2
+    ld [wBookSel], a
+.turn:
+    ld hl, SfxTurn
+    call SfxPlay
+    ld a, STATE_BOOK
+    jp GoTo
 .notleft:
-    bit 7, b
+    ld a, [wTmp]
+    bit 7, a
     jr z, .notdown
     ld a, c
     cp BOOK_COLS
     jr nc, .notdown
     add a, BOOK_COLS
-    ld c, a
+    ld b, a
+    push bc
+    call BookId
+    pop bc
+    jr c, .notdown
+    ld c, b
 .notdown:
-    bit 6, b
+    ld a, [wTmp]
+    bit 6, a
     jr z, .notup
     ld a, c
     cp BOOK_COLS
@@ -227,10 +312,12 @@ BookUpdate:
     ld hl, SfxClick
     call SfxPlay
 .same:
-    ld a, b
+    ld a, [wTmp]
     and PAD_A
     jr z, .draw
     ld a, [wBookSel]
+    ld b, a
+    call BookId
     ld e, a
     ld d, 0
     ld hl, wStickers
@@ -270,7 +357,7 @@ BookUpdate:
     and 8
     rrca
     rrca
-    rrca                        ; bob 0/1
+    rrca
     ld d, a
     ld a, b
     sub 12
@@ -286,10 +373,9 @@ BookUpdate:
     ld [hl+], a
     ld a, [wBookSpark]
     and a
-    jr z, .done
+    jr z, .arrows
     and 4
-    jr z, .done
-    ; sparkles at the corners
+    jr z, .arrows
     ld a, b
     add a, 16 - 6
     ld [hl+], a
@@ -307,6 +393,35 @@ BookUpdate:
     add a, 8 + 30
     ld [hl+], a
     ld a, T_SPARKLE
+    ld [hl+], a
+    ld a, OAM_BANK1 | 2
+    ld [hl+], a
+.arrows:
+    ; arrows at the edges when there is another page that way
+    ld a, [wFrame]
+    and 16
+    jr z, .done
+    ld a, [wBookPage]
+    and a
+    jr z, .noleft
+    ld a, 64 + 16
+    ld [hl+], a
+    ld a, 0 + 8
+    ld [hl+], a
+    ld a, T_ARROW_L
+    ld [hl+], a
+    ld a, OAM_BANK1 | 2
+    ld [hl+], a
+.noleft:
+    push hl
+    call BookLastPage
+    pop hl
+    jr c, .done
+    ld a, 64 + 16
+    ld [hl+], a
+    ld a, 152 + 8
+    ld [hl+], a
+    ld a, T_ARROW_R
     ld [hl+], a
     ld a, OAM_BANK1 | 2
     ld [hl+], a
