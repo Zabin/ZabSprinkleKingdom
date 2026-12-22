@@ -2,6 +2,11 @@
 playbot.py - bots that play Bubble Wand the way a 4-year-old might.
 
     python3 tools/playbot.py              # slow learners at every level, then a masher
+    python3 tools/playbot.py --record DIR # also keep a replay of every run
+
+Every frame goes through the rules in tools/explore.py (Checks). A run that
+breaks one is saved as a replay (the buttons of every frame and the RAM the bot
+set) that `python3 tools/explore.py --replay FILE` plays again.
 
 Slow learner: makes the right move with chance P after a reaction time of
 0.8-1.5 s, otherwise presses something at random. The goal is a round of
@@ -16,6 +21,25 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from harness import Game, STATE, bubble_bot  # noqa: E402
+import explore  # noqa: E402
+
+RECORD = sys.argv[sys.argv.index('--record') + 1] if '--record' in sys.argv else None
+
+
+def checked(name):
+    g = Game(name=name)
+    g.checks = explore.Checks(g)
+    return g
+
+
+def finish(g, name):
+    """Stop a run; keep its replay if it broke a rule (or if --record)."""
+    if g.broken or RECORD:
+        path = os.path.join(RECORD or '/tmp/sk-replays', name + '.json')
+        explore.save_replay(path, explore, bytes(g.masks), g.pokes, g.broken, note=f'playbot {name}')
+        if g.broken:
+            print(f"  broke {g.broken['rule']} ({g.broken['detail']}): replay {path}")
+    g.stop()
 
 
 def start_round(g, level):
@@ -34,19 +58,19 @@ def slow_learners(seeds=3):
             times = []
             for s in range(seeds):
                 rng = random.Random(s * 31 + level)
-                g = Game(name=f'bot{level}{s}')
+                g = checked(f'bot{level}{s}')
                 g.to_hub()
                 start_round(g, level)
                 react = rng.randint(48, 90)
                 f = bubble_bot(g, limit=60 * 300, p_right=p, rng=rng, react=react)
                 times.append(f / 60)
-                g.stop()
+                finish(g, f'learner-L{level}-P{p:.1f}-{s}')
             print(f'  L{level} P={p:.1f}: ' + ', '.join(f'{t:.0f}' for t in times) +
                   f'  (median {statistics.median(times):.0f} s)')
 
 
 def masher(minutes=20, seed=3):
-    g = Game(name='mash')
+    g = checked('mash')
     rng = random.Random(seed)
     games = rounds = exits = 0
     last = None
@@ -74,7 +98,7 @@ def masher(minutes=20, seed=3):
                 exits += 1
             last = st
         g.tick()
-    g.stop()
+    finish(g, f'masher-{seed}')
     print(f'masher, {minutes} min: {games} games started, {rounds} rounds finished, '
           f'{exits} left by holding Start, longest round {longest / 60:.0f} s')
 

@@ -11,6 +11,8 @@ python3 tools/build.py          # SprinkleKingdom.gbc (256 KB, MBC5 + battery sa
 pip install pyboy
 python3 tests/test_game.py      # headless PyBoy checks
 python3 tools/playbot.py        # slow-learner and masher bots: round times
+python3 tools/explore.py        # save-state explorer: goes deep, checks every frame
+python3 tests/test_replays.py   # replays exact, every rule can break, saved replays
 python3 tools/art.py out.png    # every picture on one sheet
 ```
 
