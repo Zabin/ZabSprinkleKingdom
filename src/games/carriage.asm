@@ -4,7 +4,7 @@
 ; rings its bell. At each fork, two places wait, one up the road and one
 ; down: Up or Down picks which to visit (after a while the horse picks one
 ; itself, so there's no getting stuck). The visit is a dot and a cheer.
-; Level 1-3: 5, 6 or 7 visits.
+; Level 1-3: 7, 8 or 9 visits.
 
 DEF CR_X        EQU 16          ; the coach (screen)
 DEF CR_Y        EQU 78
@@ -66,7 +66,7 @@ CarriageEnter:
     ld a, CR_DRIVE_T / 2
     ld [gCrTimer], a
     ld a, [wLevel]
-    add a, 4
+    add a, 6
     ld [gCrGoal], a
     call DotsInit
     ld a, 1

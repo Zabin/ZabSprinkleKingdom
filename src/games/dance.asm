@@ -3,7 +3,7 @@
 ; Over the unicorn is an arrow (or the A button). Any press makes everyone
 ; bounce to the beat and the lights flash; pressing the one shown adds a twirl
 ; (the unicorn's mane changes colour), sparkles and a dot, and a new one shows.
-; Level 1-3: 12, 14 or 16 dots. After 4 other presses, any press twirls.
+; Level 1-3: 16, 17 or 18 dots. After 4 other presses, any press twirls.
 
 ; ---- variables in wGame ----
 DEF gDpWant     EQU wGame + 0   ; 0 up, 1 right, 2 down, 3 left, 4 A
@@ -55,8 +55,7 @@ DanceEnter:
     ld a, 4                     ; the first one is the A button
     ld [gDpWant], a
     ld a, [wLevel]
-    add a, a
-    add a, 10
+    add a, 15
     ld [gDpGoal], a
     call DotsInit
     ld hl, TuneDanceParty

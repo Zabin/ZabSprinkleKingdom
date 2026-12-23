@@ -2,9 +2,9 @@
 ;
 ; The unicorn pulls each letter in on a float from the left. When it stops in
 ; the middle it sings the letter's note and a dot fills; A (or B) sends it on
-; and brings the next one. A round is a third of the alphabet in order
-; (A-I, J-R, S-Z), taking turns round by round, so the whole alphabet comes
-; by every three rounds. Nothing to get wrong.
+; and brings the next one. A round is half the alphabet in order (A-M,
+; N-Z), taking turns round by round, so the whole alphabet comes by every two
+; rounds. Nothing to get wrong. (A third a round was under 30 s.)
 
 DEF AP_STOP     EQU 104         ; where a float stops (in "w": screen x + 40)
 DEF AP_GONE     EQU 214
@@ -54,31 +54,19 @@ ParadeEnter:
     ld a, 8 + 3
     ld b, 3
     call SetPals
-    ; which third of the alphabet: by rounds played
+    ; which half of the alphabet: by rounds played
     ld a, [wGameNum]
     ld e, a
     ld d, 0
     ld hl, wRounds
     add hl, de
     ld a, [hl]
-.m3:
-    cp 3
-    jr c, .third
-    sub 3
-    jr .m3
-.third:
-    ld b, a
-    add a, a
-    add a, a
-    add a, a
-    add a, b                    ; * 9
+    and 1
+    jr z, .half
+    ld a, 13                    ; odd rounds: N-Z
+.half:
     ld [gApFirst], a
-    ld a, b
-    cp 2
-    ld a, 9
-    jr nz, .n
-    dec a                       ; S-Z: 8
-.n:
+    ld a, 13
     ld [gApN], a
     call DotsInit
     xor a

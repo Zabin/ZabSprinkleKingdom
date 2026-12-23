@@ -61,7 +61,7 @@ BandEnter:
     ld a, 255
     ld [gUbIdle], a
     ld a, [wLevel]
-    add a, 7                    ; 8, 9 or 10 dots
+    add a, 10                   ; 11, 12 or 13 dots (8-10 was under 30 s)
     ld [gUbGoal], a
     call DotsInit
     ld hl, TuneUnicornBand

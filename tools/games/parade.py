@@ -1,5 +1,5 @@
 """Alphabet Parade: A brings the next float; each letter rides in on its own
-float, pulled by the unicorn, in alphabet order (a third of the alphabet a round)."""
+float, pulled by the unicorn, in alphabet order (half the alphabet a round)."""
 
 import art
 import cards

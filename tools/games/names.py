@@ -162,7 +162,7 @@ NameParadeDefault:
 def build(defs):
     prompts = [cards.sign_card(ch) for ch in ABC] + [cards.blank_card()]
     choices = [cards.flower_card(ch) for ch in ABC]
-    levels = [(2, 26, 8), (3, 26, 10), (3, 26, 12)]
+    levels = [(2, 26, 11), (3, 26, 10), (3, 26, 12)]   # 8 at level 1 was under 30 s
     stickers = [(cards.sign_card(ch), [0, a, l, INK]) for ch, (a, l) in zip('NAME', cards.SCHEMES[1:5])]
     icon = (cards.sign_card('N'), [art.HUB_SKY, cards.SCHEMES[4][0], cards.SCHEMES[4][1], INK])
     return pickgame.make(LABEL, 'names', BG, rgb(20, 10, 28), rgb(28, 24, 31), prompts, choices,

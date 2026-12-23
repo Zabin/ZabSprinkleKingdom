@@ -29,9 +29,10 @@ StarConnect:
     nop
 
 StarEnter:
-    ld a, [wLevel]              ; pictures in a round: 2, 3, 3
+    ld a, [wLevel]              ; pictures in a round: 3, 3, 4 (2 was under 30 s)
+    dec a
     srl a
-    inc a
+    add a, 2
     ld [gScLeft], a
     ld a, $FF
     ld [gScLast], a

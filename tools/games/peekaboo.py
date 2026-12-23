@@ -16,7 +16,7 @@ BG = rgb(28, 31, 26)
 def build(defs):
     prompts = [cards.sign_card(ch) for ch in ORDER]
     choices = [cards.gift_card(ch) for ch in ORDER]
-    levels = [(4, 6, 10), (4, 13, 10), (4, 26, 12)]
+    levels = [(4, 6, 15), (4, 13, 15), (4, 26, 16)]   # 10-12 was under 30 s
     stickers = [(cards.gift_card(ch), [0, a, l, INK]) for ch, (a, l) in zip('PEKB', cards.SCHEMES[2:6])]
     icon = (cards.gift_card('P'), [art.HUB_SKY, cards.SCHEMES[1][0], cards.SCHEMES[1][1], INK])
     return pickgame.make(LABEL, 'peekaboo', BG, rgb(14, 24, 10), rgb(24, 31, 20), prompts, choices,

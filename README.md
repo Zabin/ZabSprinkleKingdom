@@ -70,8 +70,8 @@ Bunny Quest) that now knows ROM banks.
 - **Peekaboo Letters:** four boxes around the letter; press the direction of
   the box with the same letter.
 - **Birthday Candles:** A adds candles to match the dots, then A blows them out.
-- **Alphabet Parade:** A sends the float on and brings the next letter (a
-  third of the alphabet each round, in order).
+- **Alphabet Parade:** A sends the float on and brings the next letter (half
+  the alphabet each round, in order).
 - **Star Connect:** A sends a spark to the next star; the lines make a picture.
 - **Wand Boop:** a sparkle pops out of one of four flowers; press its direction.
 - **Dress the Princess / Ice Cream Shop:** Up/Down picks a part, Left/Right

@@ -149,7 +149,7 @@ g.to_hub()
 check('opens Bubble Wand from the carousel', open_bubble_wand(g))
 g.wait_state('GAME', 60)
 check('the game runs from its own ROM bank', g['wCurBank'] == 2)
-check('level 1 the first time, 8 bubbles to pop', g['wLevel'] == 1 and g.m[GAME_BASE + 2] == 8)
+check('level 1 the first time, 11 bubbles to pop', g['wLevel'] == 1 and g.m[GAME_BASE + 2] == 11)
 
 answered = 0
 for i in range(20):
@@ -170,7 +170,7 @@ frames = bubble_bot(g)
 check('a careful player finishes a round', g.state in (STATE['CELEB'], STATE['FADEOUT']), g.state)
 check('...in under 90 seconds', frames < 90 * 60, frames)
 row = [g.m[0x9800 + 32 + x] for x in range(20)]
-check('exactly 8 dots filled, none extra', row.count(D['T_BW_DOT_FULL']) == 8 and row.count(D['T_BW_DOT']) == 0, row)
+check('exactly 11 dots filled, none extra', row.count(D['T_BW_DOT_FULL']) == 11 and row.count(D['T_BW_DOT']) == 0, row)
 g.wait_state('HUB', 400)
 got = [g.at('wStickers', i) for i in range(6)]
 check('the round gave one sticker from the Bubble Wand set', sum(got) == 1, got)
@@ -200,7 +200,7 @@ for r in range(2):
     g.wait_state('HUB', 400)
 open_bubble_wand(g)
 g.wait_state('GAME', 60)
-check('after 3 rounds: level 2, 10 bubbles', g['wLevel'] == 2 and g.m[GAME_BASE + 2] == 10,
+check('after 3 rounds: level 2, 11 bubbles', g['wLevel'] == 2 and g.m[GAME_BASE + 2] == 11,
       (g['wLevel'], g.m[GAME_BASE + 2]))
 check('the stickers come out different until the set fills',
       sorted(g.at('wStickers', i) for i in range(6)) == [0, 0, 0, 1, 1, 1])
