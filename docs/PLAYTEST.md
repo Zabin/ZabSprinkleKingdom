@@ -10,7 +10,7 @@ python3 tools/playtest_report.py
 
 ## Summary
 
-All 28 games finished every one of 3,360 bot rounds after tuning, with no crashes and no stuck rounds. A slow learner's level 1 round now takes at least 30 seconds in every game. The longest round was about 2 minutes: a player who only ever presses A, in Bubble Wand at level 3.
+All 28 games finished every one of 3,360 bot rounds after tuning, with no crashes and no stuck rounds. A slow learner's level 1 round now takes at least 30 seconds in every game. The longest round was 2.6 minutes: one slow-learner round of Paint the Unicorn at level 3. Every frame of every round also went through the explorer's rules, and none broke.
 
 The first full run found real problems. A player pressing only A got stuck in 15 games, and Paint the Unicorn could not be finished by random play. Two timing bugs could also have made the screen glitch. All of these are fixed in Sprinkle Kingdom pull request 2, and the 77 automatic checks pass.
 
@@ -31,9 +31,9 @@ A round counted as stuck if it had not ended after 5 minutes, and as a crash if 
 
 28 games x 5 bot players x levels 1-3 x 8 seeds = **3,360 rounds**.
 Stuck (no end in 5 minutes): **0**. Crashes: **0**. Longest round:
-**125 s** (Bubble Wand, A only, level 3).
+**156 s** (Paint the Unicorn, Slow learner, level 3).
 
-Report made 2026-12-23 on commit ba73dc4 from `docs/playtest/results.json`
+Report made 2026-12-23 on commit 2fbe02f from `docs/playtest/results.json`
 (`python3 tools/playtest_report.py`).
 
 ![Median seconds per round for each game](playtest/chart.png)
@@ -42,47 +42,47 @@ Median seconds per round, level 1 / level 3:
 
 | Game | Slow learner | Learner | Quick | Masher | A only | Longest | Stuck / crash |
 |---|---|---|---|---|---|---|---|
-| Bubble Wand | 35 / 33 | 32 / 29 | 32 / 27 | 69 / 94 | 41 / 105 | 125 s | 0 / 0 |
-| Scoop Stack | 36 / 77 | 27 / 55 | 20 / 34 | 29 / 51 | 22 / 37 | 88 s | 0 / 0 |
-| Shape Castle | 33 / 63 | 21 / 32 | 11 / 17 | 31 / 52 | 22 / 39 | 76 s | 0 / 0 |
-| Letter Garden | 37 / 61 | 22 / 36 | 12 / 19 | 35 / 55 | 24 / 37 | 78 s | 0 / 0 |
-| Paint the Unicorn | 56 / 86 | 32 / 50 | 15 / 23 | 52 / 63 | 33 / 48 | 117 s | 0 / 0 |
-| Unicorn Band | 39 / 47 | 38 / 45 | 38 / 45 | 38 / 45 | 38 / 45 | 49 s | 0 / 0 |
-| Letter Ice Cream | 37 / 61 | 22 / 36 | 12 / 19 | 35 / 55 | 24 / 37 | 78 s | 0 / 0 |
-| Cookie Cutter | 33 / 63 | 21 / 32 | 11 / 17 | 31 / 52 | 22 / 39 | 76 s | 0 / 0 |
-| Unicorn Snacks | 33 / 57 | 21 / 31 | 11 / 16 | 31 / 55 | 22 / 35 | 67 s | 0 / 0 |
-| Pattern Parade | 40 / 43 | 22 / 24 | 12 / 15 | 38 / 41 | 26 / 27 | 62 s | 0 / 0 |
-| Peekaboo Letters | 35 / 37 | 21 / 22 | 16 / 17 | 39 / 41 | 37 / 40 | 50 s | 0 / 0 |
-| Jewel Crown | 33 / 57 | 21 / 31 | 11 / 16 | 31 / 55 | 22 / 35 | 67 s | 0 / 0 |
-| Magic Shape Box | 36 / 63 | 20 / 32 | 12 / 17 | 36 / 52 | 24 / 39 | 76 s | 0 / 0 |
-| More Scoops? | 37 / 53 | 21 / 29 | 12 / 16 | 35 / 48 | 24 / 32 | 70 s | 0 / 0 |
-| Birthday Candles | 47 / 88 | 29 / 56 | 18 / 30 | 29 / 51 | 19 / 34 | 95 s | 0 / 0 |
-| Alphabet Parade | 40 / 38 | 29 / 30 | 24 / 24 | 31 / 33 | 25 / 25 | 50 s | 0 / 0 |
-| Star Connect | 40 / 52 | 26 / 36 | 20 / 27 | 28 / 41 | 20 / 27 | 63 s | 0 / 0 |
-| Wand Boop | 30 / 34 | 17 / 22 | 12 / 17 | 27 / 40 | 30 / 39 | 49 s | 0 / 0 |
-| Dress the Princess | 31 / 42 | 26 / 42 | 27 / 44 | 14 / 20 | 14 / 19 | 68 s | 0 / 0 |
-| Ice Cream Shop | 31 / 42 | 26 / 42 | 27 / 44 | 14 / 20 | 14 / 19 | 68 s | 0 / 0 |
-| Garden Grow | 52 / 43 | 26 / 26 | 16 / 16 | 40 / 36 | 20 / 20 | 69 s | 0 / 0 |
-| Unicorn Bath | 43 / 68 | 32 / 50 | 15 / 23 | 12 / 18 | 19 / 29 | 74 s | 0 / 0 |
-| Dance Party | 37 / 39 | 21 / 25 | 9 / 10 | 20 / 26 | 30 / 35 | 54 s | 0 / 0 |
-| Shape Hunt | 68 / 62 | 33 / 34 | 13 / 14 | 45 / 51 | 15 / 15 | 112 s | 0 / 0 |
-| Rainbow Countdown | 35 / 47 | 23 / 36 | 16 / 24 | 28 / 40 | 20 / 29 | 58 s | 0 / 0 |
-| Royal Carriage Ride | 39 / 50 | 35 / 46 | 32 / 40 | 35 / 46 | 58 / 75 | 75 s | 0 / 0 |
-| Letter Trace | 35 / 44 | 23 / 28 | 14 / 18 | 24 / 33 | 32 / 42 | 55 s | 0 / 0 |
-| Name Parade | 38 / 44 | 23 / 27 | 14 / 16 | 37 / 48 | 25 / 31 | 58 s | 0 / 0 |
+| Bubble Wand | 32 / 36 | 32 / 29 | 32 / 27 | 74 / 93 | 41 / 105 | 132 s | 0 / 0 |
+| Scoop Stack | 38 / 79 | 27 / 55 | 21 / 34 | 28 / 54 | 22 / 37 | 82 s | 0 / 0 |
+| Shape Castle | 32 / 64 | 17 / 35 | 12 / 17 | 28 / 56 | 22 / 38 | 78 s | 0 / 0 |
+| Letter Garden | 34 / 71 | 20 / 37 | 11 / 18 | 32 / 61 | 24 / 36 | 85 s | 0 / 0 |
+| Paint the Unicorn | 52 / 99 | 30 / 49 | 16 / 23 | 43 / 69 | 34 / 49 | 156 s | 0 / 0 |
+| Unicorn Band | 40 / 47 | 39 / 45 | 38 / 45 | 38 / 45 | 38 / 45 | 49 s | 0 / 0 |
+| Letter Ice Cream | 34 / 71 | 20 / 37 | 11 / 18 | 32 / 61 | 24 / 36 | 85 s | 0 / 0 |
+| Cookie Cutter | 32 / 64 | 17 / 35 | 12 / 17 | 28 / 58 | 22 / 38 | 81 s | 0 / 0 |
+| Unicorn Snacks | 32 / 58 | 17 / 32 | 12 / 16 | 28 / 56 | 22 / 34 | 87 s | 0 / 0 |
+| Pattern Parade | 37 / 45 | 19 / 24 | 13 / 15 | 36 / 52 | 27 / 26 | 66 s | 0 / 0 |
+| Peekaboo Letters | 35 / 38 | 20 / 21 | 16 / 17 | 38 / 38 | 38 / 40 | 48 s | 0 / 0 |
+| Jewel Crown | 32 / 58 | 17 / 32 | 12 / 16 | 28 / 56 | 22 / 34 | 87 s | 0 / 0 |
+| Magic Shape Box | 34 / 64 | 20 / 35 | 12 / 17 | 35 / 58 | 24 / 38 | 81 s | 0 / 0 |
+| More Scoops? | 34 / 53 | 19 / 29 | 12 / 16 | 36 / 55 | 24 / 32 | 75 s | 0 / 0 |
+| Birthday Candles | 45 / 94 | 28 / 57 | 18 / 30 | 29 / 55 | 20 / 34 | 103 s | 0 / 0 |
+| Alphabet Parade | 38 / 39 | 30 / 29 | 24 / 24 | 32 / 31 | 25 / 26 | 52 s | 0 / 0 |
+| Star Connect | 40 / 54 | 26 / 38 | 20 / 27 | 29 / 43 | 19 / 26 | 65 s | 0 / 0 |
+| Wand Boop | 33 / 38 | 20 / 22 | 16 / 17 | 36 / 38 | 38 / 40 | 51 s | 0 / 0 |
+| Dress the Princess | 34 / 42 | 29 / 41 | 29 / 41 | 15 / 20 | 14 / 19 | 76 s | 0 / 0 |
+| Ice Cream Shop | 34 / 42 | 29 / 41 | 29 / 41 | 15 / 20 | 14 / 19 | 76 s | 0 / 0 |
+| Garden Grow | 47 / 45 | 26 / 25 | 15 / 16 | 33 / 39 | 19 / 20 | 74 s | 0 / 0 |
+| Unicorn Bath | 44 / 70 | 33 / 52 | 15 / 23 | 12 / 19 | 19 / 30 | 75 s | 0 / 0 |
+| Dance Party | 34 / 41 | 19 / 23 | 10 / 10 | 20 / 23 | 30 / 35 | 50 s | 0 / 0 |
+| Shape Hunt | 67 / 58 | 28 / 35 | 14 / 13 | 36 / 62 | 16 / 16 | 113 s | 0 / 0 |
+| Rainbow Countdown | 34 / 46 | 24 / 36 | 16 / 25 | 27 / 41 | 20 / 29 | 55 s | 0 / 0 |
+| Royal Carriage Ride | 39 / 54 | 36 / 45 | 31 / 41 | 35 / 47 | 58 / 75 | 75 s | 0 / 0 |
+| Letter Trace | 33 / 46 | 23 / 29 | 14 / 18 | 24 / 31 | 34 / 43 | 53 s | 0 / 0 |
+| Name Parade | 38 / 53 | 21 / 28 | 13 / 16 | 38 / 54 | 25 / 31 | 64 s | 0 / 0 |
 <!-- /results -->
 
 ## What the numbers say
 
-- **Every game ends for every kind of player.** Only a few A-only and masher rounds of Bubble Wand at level 3 reached 2 minutes, and none got stuck.
-- **Slow learners land in the 30 to 90 second goal** in every game at level 1 (medians 30 to 68 s). On Dec 22 eight games were under 30 s for them, so those rounds got longer (see below). Shape Hunt, Paint the Unicorn and Birthday Candles run longest for them (up to about 90 seconds at level 3).
+- **Every game ends for every kind of player.** Five rounds out of 3,360 went past 2 minutes (four A-only or masher rounds of Bubble Wand at level 3 and one slow Paint the Unicorn round at level 3), and none got stuck.
+- **Slow learners land in the 30 to 90 second goal** in every game at level 1 (medians 32 to 67 s). On Dec 22 and 23 nine games were under 30 s for them, so those rounds got longer (see below). Shape Hunt, Paint the Unicorn and Birthday Candles run longest for them (up to about 90 seconds at level 3).
 - **Quick players finish many games in 10 to 20 seconds.** That is fine for an older child, and the level goes up after 3 and 6 rounds.
 - **Unicorn Band takes about the same time for everyone,** because its dots fill with playing time, not right answers.
 - **Mashing never wins faster than playing.** In the pick games a masher takes about 1.5 times as long as a learner, which keeps random pressing from being the best plan.
 
 ## What the playtest changed
 
-From the first full run (Dec 22, 2026) to the results above. The second change in eight games (Dec 23) lengthened rounds that took a slow learner under 30 s at level 1:
+From the first full run (Dec 22, 2026) to the results above. The later change in nine games (Dec 23) lengthened rounds that took a slow learner under 30 s at level 1:
 
 | Game | What I changed |
 |---|---|

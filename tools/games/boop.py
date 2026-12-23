@@ -57,7 +57,7 @@ def build(defs):
     rng = random.Random(5)
     prompts = [wand_card()]
     choices = [bloom(False), bloom(True)]
-    levels = [(4, 1, 12), (4, 1, 14), (4, 1, 16)]
+    levels = [(4, 1, 15), (4, 1, 15), (4, 1, 16)]   # 12 at level 1 was under 30 s
     qs = [questions(rng, 24), questions(rng, 24), questions(rng, 24)]
     pals = [[BG, a, l, INK] for a, l in cards.SCHEMES]
     stickers = [(bloom(True), [0, a, l, INK]) for a, l in cards.SCHEMES[:4]]
