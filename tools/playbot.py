@@ -16,7 +16,10 @@ move for that stretch, otherwise a random button):
 
 Each game's module in tools/games/ has bot(g, t, rng): its right move now.
 A round that hasn't ended after LIMIT seconds counts as stuck; an exception
-or a broken state counts as a crash.
+or a broken state counts as a crash. Every frame also goes through the rules
+in tools/explore.py (Checks); a round that breaks one counts as
+'broke:<rule>' and is saved as a replay (`python3 tools/explore.py --replay
+FILE` plays it again). --record DIR keeps a replay of every round.
 """
 
 import argparse
@@ -148,13 +151,25 @@ def play_round(g, item, key, player, level=1, limit=LIMIT):
     return secs, f'crash:state {st}'
 
 
+RECORD = None
+
+
 def run_one(args):
-    item, key, profile, level, seed = args
-    rng = random.Random(seed * 7919 + level * 131 + hash(profile) % 1000)
-    g = Game(name=f'mc-{key}-{profile}-{level}-{seed}')
+    item, key, profile, level, seed = args[:5]
+    record = args[5] if len(args) > 5 else RECORD
+    import explore
+    rng = random.Random(seed * 7919 + level * 131 + sum(map(ord, profile)))
+    name = f'mc-{key}-{profile}-{level}-{seed}'
+    g = Game(name=name)
+    g.checks = explore.Checks(g)
     try:
         g.to_hub()
         secs, how = play_round(g, item, key, Player(profile, rng), level)
+        if g.broken:
+            how = 'broke:' + g.broken['rule']
+        if g.broken or record:
+            path = os.path.join(record or '/tmp/sk-replays', name + '.json')
+            explore.save_replay(path, explore, bytes(g.masks), g.pokes, g.broken, note='playbot ' + name)
     finally:
         g.stop()
     return dict(key=key, profile=profile, level=level, seed=seed, secs=round(secs, 1), how=how)
@@ -168,9 +183,10 @@ def main():
     ap.add_argument('--seeds', type=int, default=8)
     ap.add_argument('--json')
     ap.add_argument('--procs', type=int, default=os.cpu_count())
+    ap.add_argument('--record', help='keep a replay of every round in this folder')
     a = ap.parse_args()
     items = [x for x in game_items() if not a.games or x[1] in a.games]
-    jobs = [(item, key, prof, lv, s) for item, key, _ in items for prof in a.profiles
+    jobs = [(item, key, prof, lv, s, a.record) for item, key, _ in items for prof in a.profiles
             for lv in a.levels for s in range(a.seeds)]
     with Pool(a.procs) as pool:
         rows = pool.map(run_one, jobs, chunksize=1)

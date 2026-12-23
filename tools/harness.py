@@ -35,16 +35,30 @@ class Game:
         self.frames = 0
         self.base = SYMS['wGame']
         self.held = set()
+        self.masks = bytearray()    # buttons held on each frame, for a replay (explore.py)
+        self.pokes = []             # RAM set from outside: [frame, address, value]
+        self.checks = None          # explore.Checks, when a bot wants every frame checked
+        self.broken = None
         self.tick(120)              # the boot ROM takes about 70 frames
 
     def __getitem__(self, name):
         return self.m[SYMS[name]]
 
     def __setitem__(self, name, value):
+        self.pokes.append([self.frames, SYMS[name], value])
         self.m[SYMS[name]] = value
 
     def set_at(self, name, off, value):
+        self.pokes.append([self.frames, SYMS[name] + off, value])
         self.m[SYMS[name] + off] = value
+
+    @property
+    def frame(self):                # the name explore.Checks uses
+        return self.frames
+
+    @property
+    def pc(self):
+        return self.pb.register_file.PC
 
     def at(self, name, off):
         return self.m[SYMS[name] + off]
@@ -57,9 +71,16 @@ class Game:
         return self['wState']
 
     def tick(self, n=1):
+        mask = 0
+        for i, b in enumerate(('a', 'b', 'select', 'start', 'right', 'left', 'up', 'down')):
+            if b in self.held:
+                mask |= 1 << i
         for _ in range(n):
+            self.masks.append(mask)
             self.pb.tick()
             self.frames += 1
+            if self.checks and not self.broken:
+                self.broken = self.checks.frame()
 
     def hold(self, b):
         if b not in self.held:

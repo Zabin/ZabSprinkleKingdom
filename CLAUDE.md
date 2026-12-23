@@ -34,6 +34,10 @@ tools/harness.py   PyBoy wrapper for tests and bots
 tools/screenshots.py README pictures: menus and one per game
 tools/playtest_report.py PLAYTEST.md results and chart from a playbot run
 tools/playbot.py   Monte Carlo playtests: every game x 5 player types x levels 1-3 (results: docs/PLAYTEST.md)
+tools/explore.py   save-state explorer (Go-Explore style), replays, and Checks: the rules
+                   every bot frame must keep (playbot runs them too). Games that fill the
+                   kernel dots need nothing; a game with its own counter goes in PROGRESS
+tests/test_replays.py replays are exact, each rule can break, tests/replays/*.json still pass
 ```
 
 ## Rules of thumb
