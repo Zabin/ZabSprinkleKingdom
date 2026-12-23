@@ -128,10 +128,64 @@ def readme():
     open(path, 'w').write(text)
 
 
+def demo():
+    """docs/screenshots/demo.gif: title, carousel, a round of Scoop Stack, the
+    celebration. About 15 frames a second, 2x."""
+    frames = []
+
+    def grab(g, n, every=4):
+        for i in range(n):
+            g.tick()
+            if i % every == 0:
+                frames.append(g.pb.screen.image.convert('RGB').resize((320, 288), Image.NEAREST))
+
+    g = Game(name='demo')
+    for _ in range(400):
+        if g.state == STATE['TITLE']:
+            break
+        g.tick()
+    grab(g, 100)
+    g.wait_state('LOOK', 600); grab(g, 40)
+    for b in ('right', 'down', 'right', 'down', 'left'):
+        g.press(b); grab(g, 14)
+    g.press('a'); grab(g, 90)
+    items = {k: i for i, k, _ in playbot.game_items()}
+    for _ in range(3):
+        g.press('right'); grab(g, 30)
+    while g['wHubSel'] != items['scoops']:
+        g.press('right' if g['wHubSel'] < items['scoops'] else 'left'); grab(g, 30)
+    grab(g, 30)
+    g.press('a')
+    for _ in range(300):
+        if g.state == STATE['GAME']:
+            break
+        grab(g, 1, 1)
+    mod = importlib.import_module('games.scoops')
+    p = playbot.Player('quick', random.Random(5))
+    held, t = None, 0
+    while g.state == STATE['GAME'] and t < 60 * 90:
+        b = p.step(g, t, mod.bot, getattr(mod, 'BOT_STYLE', 'tap'))
+        if b != held:
+            g.let_go()
+            if b:
+                g.hold(b)
+            held = b
+        g.tick()
+        if t % 4 == 0 and len(frames) < 600:
+            frames.append(g.pb.screen.image.convert('RGB').resize((320, 288), Image.NEAREST))
+        t += 1
+    g.let_go()
+    grab(g, 300)
+    g.stop()
+    frames[0].save(os.path.join(OUT, 'demo.gif'), save_all=True, append_images=frames[1:],
+                   duration=67, loop=0, optimize=True)
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     want = sys.argv[1:]
     menus()
+    demo()
     for item, key, _ in playbot.game_items():
         if not want or key in want:
             game(key, item)

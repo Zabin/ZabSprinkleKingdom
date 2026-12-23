@@ -102,10 +102,12 @@ MainLoop:
     call WaitVBlank
     ldh a, [rLY]                ; woken late (a long frame): skip the screen
     cp 144                      ; work this time, it waits for the next VBlank
-    jr c, AfterVBlank
+    jr c, LateWake
     call $FF80                  ; sprites to the screen
     call VBlankWork
-AfterVBlank:                    ; (the tests check the VBlank work ends in time here)
+AfterVBlank:                    ; (the tests check the VBlank work ends in time here,
+    nop                         ; so a late wake-up skips past this label)
+LateWake:
     call ReadJoypad
     call MusicTick
     call SfxTick

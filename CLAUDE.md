@@ -87,3 +87,11 @@ tests/test_replays.py replays are exact, each rule can break, tests/replays/*.js
 - Save magic "SK3!" (adds wName): change it when the save block changes.
 - States: 0-8 as before, 9 the grown-ups' menu (src/parent.asm, bank 1),
   opened by holding Select+B for 3 s on the carousel.
+- Releases: merge into main, tag `vX.Y.Z` on main, and make a GitHub release
+  with `SprinkleKingdom.gbc` attached and notes of what changed. Before one,
+  rerun the full playtest and the explorer (`--minutes 15 --seed 7 --sheet
+  docs/playtest/explore-sheet.png`, copy its report.json to
+  docs/playtest/explore.json), then `tools/playtest_report.py`,
+  `tools/explore_report.py` and `tools/screenshots.py` (which also makes
+  docs/screenshots/demo.gif). Keep the README's "Not in" list current.
+

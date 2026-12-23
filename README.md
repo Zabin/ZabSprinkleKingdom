@@ -1,17 +1,33 @@
 # Sprinkle Kingdom
 
-A Game Boy Color collection of short mini-games for a 4-year-old: a princess,
-her unicorn friend and an ice cream castle. No reading, no losing, a sticker
-after every round. The full plan is the "Mini-game collection plan for R" doc.
+A Game Boy Color collection of 28 short mini-games for a 4-year-old: a
+princess, her unicorn friend and an ice cream castle. No reading, no losing,
+a sticker after every round, and letters, shapes and counting along the way.
 
-## Playtest results
+**Version 1.0.** Download `SprinkleKingdom.gbc` from the
+[latest release](../../releases/latest) and play it on a Game Boy Color flash
+cartridge or any Game Boy Color emulator. On an original Game Boy it shows a
+screen asking for a Game Boy Color.
 
-Every game is played thousands of times by bot players (slow learner,
-learner, quick, masher, A only) at levels 1-3. The [playtest report](docs/PLAYTEST.md)
-has round times for each game, stuck and crash counts, and what the playtests
-changed.
+![A minute of play: the title, the mirror, the carousel and a round of Scoop Stack](docs/screenshots/demo.gif)
 
-[![Median seconds per round for each game](docs/playtest/chart.png)](docs/PLAYTEST.md)
+## What's in it
+
+- **Letters (6):** Letter Garden, Letter Ice Cream, Peekaboo Letters,
+  Alphabet Parade, Letter Trace, Name Parade.
+- **Shapes (5):** Shape Castle, Cookie Cutter, Magic Shape Box, Pattern
+  Parade, Shape Hunt.
+- **Counting (6):** Scoop Stack, Unicorn Snacks, Jewel Crown, More Scoops?,
+  Birthday Candles, Rainbow Countdown.
+- **Play (11):** Bubble Wand, Paint the Unicorn, Unicorn Band, Star Connect,
+  Wand Boop, Dress the Princess, Ice Cream Shop, Garden Grow, Unicorn Bath,
+  Dance Party, Royal Carriage Ride.
+- **Around them:** the carousel to pick a game, the mirror to choose how the
+  princess looks, a sticker book with a page per game, and a grown-ups' menu
+  for your child's name (used by Name Parade). Progress saves on the cartridge.
+- **Made for small hands:** every round ends in a celebration, a game gives a
+  gentle hint after 15 seconds idle, picking games show the answer after 3
+  misses, and each game steps up to level 2 and 3 after 3 and 6 rounds.
 
 <!-- screenshots -->
 ## Screenshots
@@ -37,47 +53,6 @@ Made by `python3 tools/screenshots.py` from the current build.
 | <img src="docs/screenshots/garden.png" width="160" alt="Garden Grow"><br>Garden Grow | <img src="docs/screenshots/bath.png" width="160" alt="Unicorn Bath"><br>Unicorn Bath | <img src="docs/screenshots/dance.png" width="160" alt="Dance Party"><br>Dance Party | <img src="docs/screenshots/hunt.png" width="160" alt="Shape Hunt"><br>Shape Hunt |
 | <img src="docs/screenshots/rainbow.png" width="160" alt="Rainbow Countdown"><br>Rainbow Countdown | <img src="docs/screenshots/carriage.png" width="160" alt="Royal Carriage Ride"><br>Royal Carriage Ride | <img src="docs/screenshots/trace.png" width="160" alt="Letter Trace"><br>Letter Trace | <img src="docs/screenshots/names.png" width="160" alt="Name Parade"><br>Name Parade |
 <!-- /screenshots -->
-
-## Build and test
-
-```
-python3 tools/build.py          # SprinkleKingdom.gbc (512 KB, MBC5 + battery save)
-pip install pyboy
-python3 tests/test_game.py      # headless PyBoy checks
-python3 tools/playbot.py --json docs/playtest/results.json   # Monte Carlo playtests
-python3 tools/playtest_report.py   # rebuilds docs/PLAYTEST.md and its chart
-python3 tools/explore.py        # save-state explorer: goes deep, checks every frame
-python3 tests/test_replays.py   # replays exact, every rule can break, saved replays
-python3 tools/screenshots.py    # README pictures (docs/screenshots)
-python3 tools/art.py out.png    # every picture on one sheet
-```
-
-No other toolchain: `tools/asm.py` is a small RGBDS-style assembler (from
-Bunny Quest) that now knows ROM banks.
-
-## Playtesting
-
-![Places the explorer reached: Bubble Wand at levels 1 to 3, a celebration, the sticker book, the carousel, the mirror and the title](docs/playtest/explore-sheet.png)
-
-*What `tools/explore.py` reached in 15 minutes (about 8 hours of play, Dec 22, 2026).*
-
-**[Explorer and bot report](docs/EXPLORE.md):** the explorer's coverage, slow-learner round times for Bubble Wand and the masher, with a chart. Round times for every game are in the [playtest report](docs/PLAYTEST.md).
-
-- **Explorer:** keeps a save state for each new situation (screen, game,
-  level, rounds finished, stickers, how far into the round) and plays on from
-  the rarely tried ones, as a toddler or as the slow-learner bot. It reaches
-  all three Bubble Wand levels and a fuller sticker book in minutes.
-  `--sheet FILE.png` saves a picture like the one above.
-- **Checks every frame:** the CPU stays in ROM, VBlank work ends in time, the
-  save stays valid, stickers and rounds never go down, a round with plenty of
-  presses always ends, and the screen never sits one flat colour. The bots in
-  `playbot.py` run the same checks.
-- **Replays:** a run that breaks a rule is saved as the buttons of every frame
-  from power-on, shrunk, and played back with `python3 tools/explore.py --replay FILE`.
-  Keep a found bug's replay in `tests/replays/` and set its `status` to `fixed`
-  once it is fixed.
-- **New games:** add a line to `PROGRESS` in `tools/explore.py` (the game's
-  bank and its progress byte) so the explorer can tell a half-done round apart.
 
 ## How to play
 
@@ -121,10 +96,58 @@ Bunny Quest) that now knows ROM banks.
 - **Sticker book:** the heart moves with the d-pad; A plays a sticker.
 - **Anywhere:** hold Start for 2 seconds to go back to the carousel.
 
-## Status
+## Playtest results
 
-Phase 1: kernel, title, carousel, look picker, sticker book, Bubble Wand.
-Phase 2 (in progress): the rest of the catalogue in the plan doc. Batch 1 adds
-Scoop Stack, Shape Castle, Letter Garden, Paint the Unicorn and Unicorn Band;
-batch 2 the other letter, shape and counting games above; batch 3 the play games; batch 4 Shape Hunt, Rainbow Countdown, Royal
-Carriage Ride and Letter Trace; batch 5 the grown-ups' menu and Name Parade.
+Every game is played thousands of times by bot players (slow learner,
+learner, quick, masher, A only) at levels 1-3, with every frame checked
+against rules that must always hold. The [playtest report](docs/PLAYTEST.md)
+has round times for each game, stuck and crash counts, and what the playtests
+changed. The [explorer report](docs/EXPLORE.md) shows how deep the save-state
+explorer got.
+
+[![Median seconds per round for each game](docs/playtest/chart.png)](docs/PLAYTEST.md)
+
+![Places the explorer reached](docs/playtest/explore-sheet.png)
+
+- **Explorer:** keeps a save state for each new situation (screen, game,
+  level, rounds finished, stickers, how far into the round) and plays on from
+  the rarely tried ones, as a toddler or as a bot player using each game's
+  own bot. It reaches later levels and a fuller sticker book in minutes.
+  `--sheet FILE.png` saves a picture like the one above.
+- **Checks every frame:** the CPU stays in ROM, VBlank work ends in time, the
+  save stays valid, stickers and rounds never go down, a round with plenty of
+  presses always ends, and the screen never sits one flat colour. The bots in
+  `playbot.py` run the same checks.
+- **Replays:** a run that breaks a rule is saved as the buttons of every frame
+  from power-on, shrunk, and played back with `python3 tools/explore.py --replay FILE`.
+  Keep a found bug's replay in `tests/replays/` and set its `status` to `fixed`
+  once it is fixed.
+- **New games:** a game that fills the kernel's dots needs nothing more; one
+  that keeps its own count goes in `PROGRESS` in `tools/explore.py`.
+
+## Build and test
+
+```
+python3 tools/build.py          # SprinkleKingdom.gbc (512 KB, MBC5 + battery save)
+pip install pyboy
+python3 tests/test_game.py      # headless PyBoy checks
+python3 tools/playbot.py --json docs/playtest/results.json   # Monte Carlo playtests
+python3 tools/playtest_report.py   # rebuilds docs/PLAYTEST.md and its chart
+python3 tools/explore.py        # save-state explorer: goes deep, checks every frame
+python3 tests/test_replays.py   # replays exact, every rule can break, saved replays
+python3 tools/screenshots.py    # README pictures (docs/screenshots)
+python3 tools/art.py out.png    # every picture on one sheet
+```
+
+No other toolchain: `tools/asm.py` is a small RGBDS-style assembler (from
+Bunny Quest) that now knows ROM banks.
+
+## Not in 1.0
+
+- **Letter Sounds:** needs recorded voice clips, still to be chosen.
+- **Grown-ups' menu:** has the name only; a play timer and turning games on
+  and off are still to come.
+- **Dress the Princess:** doesn't use the colours picked in the mirror yet.
+
+The plan behind it is the "Mini-game collection plan for R" doc. Changes by
+version are on the [releases page](../../releases).

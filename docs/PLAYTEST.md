@@ -124,10 +124,10 @@ From the first full run (Dec 22, 2026) to the results above. The second change i
 
 ## Explorer and replays
 
-Pull request 3 adds `tools/explore.py`, a save-state explorer that reaches odd
-corners the bots miss, checks every frame against a set of rules and saves an
-exact replay when one breaks. Its results go in the README's Playtesting
-section once it merges; this page stays the round-time results.
+`tools/explore.py` is a save-state explorer that reaches odd corners the bots
+miss. It checks every frame against a set of rules and saves an exact replay
+when one breaks; the bots on this page run the same checks. Its results are in
+the [explorer report](EXPLORE.md); this page is the round-time results.
 
 ## What only R can tell us
 
