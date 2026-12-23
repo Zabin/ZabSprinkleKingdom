@@ -23,6 +23,9 @@ tools/art.py       every picture as code or text, and the palettes
 tools/asm.py       the assembler (RGBDS subset + ROMX/BANK)
 tools/harness.py   PyBoy wrapper for tests and bots; bubble_bot
 tools/playbot.py   slow-learner and masher bots
+tools/explore.py   save-state explorer (Go-Explore style), replays, and Checks: the rules
+                   every bot frame must keep (add a game's progress byte to PROGRESS)
+tests/test_replays.py replays are exact, each rule can break, tests/replays/*.json still pass
 ```
 
 ## Rules of thumb

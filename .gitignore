@@ -3,4 +3,6 @@ __pycache__/
 src/gen/
 *.png
 *.ram
+!docs/*.png
 !docs/screenshots/*.png
+!docs/playtest/*.png
