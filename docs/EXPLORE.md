@@ -1,6 +1,6 @@
-# Sprinkle Kingdom playtest report
+# Sprinkle Kingdom explorer and bot report
 
-Made by `python3 tools/playtest_report.py` from the results in `docs/playtest/`. How each tool works is in the README (Playtesting).
+Made by `python3 tools/explore_report.py` from the results in `docs/playtest/`. How each tool works is in the README (Playtesting).
 
 ## At a glance
 
@@ -41,4 +41,6 @@ The bot makes the right move with chance P after a 0.8 to 1.5 s reaction, otherw
 | Level 3 | 35 s (29-38) | 31 s (27-32) | 27 s (27-27) |
 
 `python3 tools/playbot.py --json docs/playtest/bots.json`
+
+Round times for every game, from the bot players at every level, are in the [playtest report](PLAYTEST.md) (`tools/playtest_report.py`).
 

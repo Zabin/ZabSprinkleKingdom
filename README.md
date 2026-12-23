@@ -37,7 +37,7 @@ Bunny Quest) that now knows ROM banks.
 
 *What `tools/explore.py` reached in 15 minutes (about 8 hours of play, Dec 22, 2026).*
 
-**[Playtest report](docs/PLAYTEST.md):** the explorer's coverage, slow-learner round times at every level and the masher, with a chart.
+**[Explorer and bot report](docs/EXPLORE.md):** the explorer's coverage, slow-learner round times for Bubble Wand and the masher, with a chart. Round times for every game are in the [playtest report](docs/PLAYTEST.md).
 
 - **Explorer:** keeps a save state for each new situation (screen, game,
   level, rounds finished, stickers, how far into the round) and plays on from

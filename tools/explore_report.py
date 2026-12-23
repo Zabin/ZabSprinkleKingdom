@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
-"""Build docs/PLAYTEST.md, the playtest report, from saved results.
+"""Build docs/EXPLORE.md, the explorer and bot report, from saved results.
 
 Inputs in docs/playtest/:
   explore.json   tools/explore.py --out DIR     (DIR/report.json)
   bots.json      tools/playbot.py --json FILE   (slow learners and the masher)
 
-Writes docs/PLAYTEST.md and its chart (docs/playtest/coverage.png).
+Writes docs/EXPLORE.md and its chart (docs/playtest/coverage.png). The per-game
+round-time report is docs/PLAYTEST.md (tools/playtest_report.py, from phase 2).
 
-    python3 tools/playtest_report.py
+    python3 tools/explore_report.py
 """
 import json
 import os
@@ -16,7 +17,7 @@ import statistics
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 DATA = os.path.join(ROOT, 'docs', 'playtest')
-OUT = os.path.join(ROOT, 'docs', 'PLAYTEST.md')
+OUT = os.path.join(ROOT, 'docs', 'EXPLORE.md')
 SCREEN = {'TITLE': 'title', 'HUB': 'carousel', 'LOOK': 'mirror', 'BOOK': 'sticker book',
           'GAME': 'a game', 'CELEB': 'celebration'}
 COLOURS = [(226, 92, 140), (70, 130, 200), (80, 170, 90), (230, 150, 40), (140, 90, 200),
@@ -66,8 +67,8 @@ def table(head, rows):
 
 
 def main():
-    md = ['# Sprinkle Kingdom playtest report', '',
-          'Made by `python3 tools/playtest_report.py` from the results in `docs/playtest/`. '
+    md = ['# Sprinkle Kingdom explorer and bot report', '',
+          'Made by `python3 tools/explore_report.py` from the results in `docs/playtest/`. '
           'How each tool works is in the README (Playtesting).', '']
     ex, bots = load('explore.json'), load('bots.json')
     broken = [r['broken'] for r in (bots or {}).get('learners', []) if r['broken']]
@@ -129,10 +130,8 @@ def main():
         md += [table(['', 'P = 0.5', 'P = 0.7', 'P = 0.9'], rows), '']
         md += ['`python3 tools/playbot.py --json docs/playtest/bots.json`', '']
 
-    other = [f for f in ('docs/PLAYTESTS.md', 'docs/playtests.md', 'docs/PLAYTEST-GAMES.md')
-             if os.path.exists(os.path.join(ROOT, f))]
-    for f in other:
-        md += [f'Per-game playtest notes: [{os.path.basename(f)}]({os.path.basename(f)}).', '']
+    md += ['Round times for every game, from the bot players at every level, are in the '
+           '[playtest report](PLAYTEST.md) (`tools/playtest_report.py`).', '']
     open(OUT, 'w').write('\n'.join(md) + '\n')
     print('wrote', OUT)
 
