@@ -62,20 +62,20 @@ CelebStart:
     ld a, [wTmp + 1]
     cp b
     jr nz, .pick
-    ; its palette into sprite palette 7
+    ; its picture into sticker slot 0 (VRAM bank 1), its palette into sprite palette 7
     ld a, [wCelebSticker]
-    add a, a
-    add a, a
-    add a, a
-    ld e, a
-    ld d, 0
-    ld hl, StickerPals
-    add hl, de
-    ld d, h
-    ld e, l
-    ld a, 8 + 7
+    call StickerInfo
+    push af
+    push de
+    ld de, $8000 + STICKER_TILE0 * 16
+    ld b, 15
+    ld c, 1
+    call QueueDma
+    pop de
+    pop af
     ld b, 1
-    call SetPals
+    ld c, 8 + 7
+    call SetPalsFromBank
     ld hl, SfxFanfare
     jp SfxPlay
 
@@ -117,10 +117,7 @@ CelebUpdate:
     add hl, de
     ld b, [hl]
     pop hl
-    ld a, [wCelebSticker]
-    swap a                      ; 16 tiles each
-    add a, STICKER_TILE0
-    ld d, a
+    ld d, STICKER_TILE0
     ld c, 64
     ld e, OAM_BANK1 | 7
     ld a, 4

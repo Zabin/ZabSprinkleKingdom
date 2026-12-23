@@ -3,10 +3,11 @@
 
 Inputs in docs/playtest/:
   explore.json   tools/explore.py --out DIR     (DIR/report.json)
-  bots.json      tools/playbot.py --json FILE   (slow learners and the masher)
+  results.json   tools/playbot.py --json FILE   (every game, every bot; each
+                 frame checked by the same rules, see PLAYTEST.md)
 
 Writes docs/EXPLORE.md and its chart (docs/playtest/coverage.png). The per-game
-round-time report is docs/PLAYTEST.md (tools/playtest_report.py, from phase 2).
+round-time report is docs/PLAYTEST.md (tools/playtest_report.py).
 
     python3 tools/explore_report.py
 """
@@ -70,24 +71,13 @@ def main():
     md = ['# Sprinkle Kingdom explorer and bot report', '',
           'Made by `python3 tools/explore_report.py` from the results in `docs/playtest/`. '
           'How each tool works is in the README (Playtesting).', '']
-    ex, bots = load('explore.json'), load('bots.json')
-    broken = [r['broken'] for r in (bots or {}).get('learners', []) if r['broken']]
-    if bots and bots['masher'].get('broken'):
-        broken.append(bots['masher']['broken'])
+    ex, rows = load('explore.json'), load('results.json')
+    broken = [r['how'][6:] for r in (rows or []) if r['how'].startswith('broke:')]
     broken += [b['rule'] for b in (ex or {}).get('broken', [])]
     md += ['## At a glance', '', f'- **Rules broken:** {len(broken)} (every frame checked by `explore.Checks`)']
-    if bots:
-        secs = [r['seconds'] for r in bots['learners']]
-        md.append(f"- **Slow-learner rounds:** {len(secs)}, {min(secs):.0f} to {max(secs):.0f} s "
-                  f"(the goal is 30 to 90 s)")
-        short = [r for r in bots['learners'] if r['seconds'] < 30]
-        if short:
-            lv = sorted({r['level'] for r in short})
-            md.append(f"- **Rounds under 30 s:** {len(short)} of {len(secs)}, at level "
-                      f"{', '.join(map(str, lv))}: shorter than the goal")
-        m = bots['masher']
-        md.append(f"- **Masher:** {m['minutes']} minutes, {m['rounds']} of {m['games']} rounds finished, "
-                  f"longest {m['longest_round_s']} s")
+    if rows:
+        md.append(f"- **Bot rounds checked:** {len(rows):,} across {len({r['key'] for r in rows})} games "
+                  f"(round times in the [playtest report](PLAYTEST.md))")
     if ex:
         md.append(f"- **Explorer:** {ex['cells']} situations, {ex['minutes_played'] / 60:.1f} hours of play "
                   f"in {ex['minutes_wall']:.0f} minutes")
@@ -103,7 +93,8 @@ def main():
         md += [f'![Situations found against minutes of play]({chart})', '']
         md += [table(['What', 'Reached'], [
             ['Screens', ', '.join(SCREEN.get(s, s.lower()) for s in cov['screens'])],
-            ['Bubble Wand levels', ', '.join(map(str, cov['levels_reached']))],
+            ['Games played', f"{len(cov.get('games_played', []))} of 28"],
+            ['Levels reached', ', '.join(map(str, cov['levels_reached']))],
             ['Rounds finished in one save', f"{cov['most_rounds_finished']}+"],
             ['Celebrations', cov['celebrations_seen']],
             ['Sticker kinds in one save', f"{cov['most_sticker_kinds']}+"],
@@ -115,20 +106,6 @@ def main():
         md += ['', f"Build `{ex['rom_sha1'][:10]}`. "
                '`python3 tools/explore.py --minutes 15 --seed 7 --out /tmp/ex --sheet docs/playtest/explore-sheet.png`, '
                'then copy `/tmp/ex/report.json` to `docs/playtest/explore.json`.', '']
-
-    if bots:
-        md += ['## Slow learners: seconds per round', '',
-               'The bot makes the right move with chance P after a 0.8 to 1.5 s reaction, '
-               'otherwise presses something at random.', '']
-        rows = []
-        for lv in (1, 2, 3):
-            row = [f'Level {lv}']
-            for p in (0.5, 0.7, 0.9):
-                t = [r['seconds'] for r in bots['learners'] if r['level'] == lv and r['p_right'] == p]
-                row.append(f"{statistics.median(t):.0f} s ({min(t):.0f}-{max(t):.0f})" if t else '')
-            rows.append(row)
-        md += [table(['', 'P = 0.5', 'P = 0.7', 'P = 0.9'], rows), '']
-        md += ['`python3 tools/playbot.py --json docs/playtest/bots.json`', '']
 
     md += ['Round times for every game, from the bot players at every level, are in the '
            '[playtest report](PLAYTEST.md) (`tools/playtest_report.py`).', '']

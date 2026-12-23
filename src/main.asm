@@ -15,11 +15,21 @@ DEF GAME_ENTER  EQU $4000       ; jp: load the screen (LCD is off)
 DEF GAME_UPDATE EQU $4003       ; jp: one frame; set wGameDone when the round is over
 DEF GAME_STK    EQU $4006       ; db: first sticker of its set, how many
 DEF GAME_NUM    EQU $4008       ; db: its number (for rounds and level)
+DEF GAME_QUESTION EQU $4009     ; jp: fill wPkPics/wPkRight (pick games; others ret)
 
 SECTION "VBlank interrupt", ROM0[$0040]
     push af
     ld a, 1
     ldh [hVBlank], a
+    pop af
+    reti
+
+; Line 16 (just under the dots): the rest of the screen takes wSCX, so a game
+; can scroll its picture while the top two rows stay put (wSplit = 1).
+SECTION "STAT interrupt", ROM0[$0048]
+    push af
+    ld a, [wSCX]
+    ldh [rSCX], a
     pop af
     reti
 
@@ -76,9 +86,13 @@ Start:
     ld a, $FF
     ld [wJoyHeld], a
 
+    ld a, 16
+    ldh [rLYC], a
+    ld a, $40                   ; the STAT interrupt at LY = LYC
+    ldh [rSTAT], a
     xor a
     ldh [rIF], a
-    ld a, 1                     ; VBlank interrupt only
+    ld a, 3                     ; VBlank and STAT (line 16) interrupts
     ldh [rIE], a
     ei
     ld a, STATE_TITLE
@@ -86,9 +100,14 @@ Start:
 
 MainLoop:
     call WaitVBlank
+    ldh a, [rLY]                ; woken late (a long frame): skip the screen
+    cp 144                      ; work this time, it waits for the next VBlank
+    jr c, LateWake
     call $FF80                  ; sprites to the screen
     call VBlankWork
-AfterVBlank:                    ; (the tests check the VBlank work ends in time here)
+AfterVBlank:                    ; (the tests check the VBlank work ends in time here,
+    nop                         ; so a late wake-up skips past this label)
+LateWake:
     call ReadJoypad
     call MusicTick
     call SfxTick
@@ -111,13 +130,38 @@ RunState:
     jp hl
 
 StateTable:
-    dw StTitle, StHub, StLook, StBook, StGame, CelebUpdate, StFadeOut, StFadeIn, StDmg
+    dw StTitle, StHub, StLook, StBook, StGame, CelebUpdate, StFadeOut, StFadeIn, StDmg, StParent
 
 StTitle:
     ld a, 1
     call SetBank
     jp TitleUpdate
 StHub:
+    ld a, [wJoyHeld]            ; Select and B held 3 seconds: the grown-ups' menu
+    and PAD_SELECT | PAD_B
+    cp PAD_SELECT | PAD_B
+    jr z, .parent
+    xor a
+    ld [wParentHold], a
+    jr .hub
+.parent:
+    ld hl, wParentHold
+    inc [hl]
+    ld a, [hl]
+    cp 180
+    jr c, .hub
+    xor a
+    ld [hl], a
+    ld a, STATE_PARENT
+    jp GoTo
+.hub:
+    ld a, [wJoyHeld]            ; with Select held, B is only for the menu
+    and PAD_SELECT
+    jr z, .go
+    ld a, [wJoyPressed]
+    and ~(PAD_A | PAD_B)
+    ld [wJoyPressed], a
+.go:
     ld a, 1
     call SetBank
     jp HubUpdate
@@ -139,6 +183,8 @@ StGame:
     ld a, [wGameBank]
     call SetBank
     call GAME_UPDATE
+    call DotRetry
+    call BurstDraw
     call HintDraw
     ld a, [wGameDone]
     and a
@@ -185,6 +231,8 @@ GoNow:
     xor a
     ld [wSCX], a
     ld [wSCY], a
+    ld [wSplit], a
+    ld [wDotPend], a
     ldh [rSCX], a
     ldh [rSCY], a
     ld [wJobOn], a
@@ -224,7 +272,16 @@ GoNow:
     jp hl
 
 EnterTable:
-    dw EnTitle, EnHub, EnLook, EnBook, EnGame
+    dw EnTitle, EnHub, EnLook, EnBook, EnGame, EnHub, EnHub, EnHub, EnHub, EnParent
+
+EnParent:
+    ld a, 1
+    call SetBank
+    jp ParentEnter
+StParent:
+    ld a, 1
+    call SetBank
+    jp ParentUpdate
 
 EnTitle:
     ld a, 1
@@ -424,10 +481,16 @@ PutText:
 
 ; ---------------------------------------------------------------- VBlank work
 VBlankWork:
+    ld a, [wSplit]              ; split: the top band doesn't scroll
+    and a
     ld a, [wSCX]
+    jr z, .scx
+    xor a
+.scx:
     ldh [rSCX], a
     ld a, [wSCY]
     ldh [rSCY], a
+    call DmaStep
     ld a, [wJobOn]
     and a
     jr z, .pal
@@ -504,6 +567,149 @@ DoJob:
     ld h, a
     dec b
     jr nz, .row
+    ret
+
+; ---------------------------------------------------------------- VRAM DMA queue
+; Pictures copied into VRAM while the LCD is on: one entry per VBlank, by the
+; Game Boy Color's general DMA (256 bytes take about 130 cycles).
+; An entry: ROM bank, source (16-aligned), VRAM destination, blocks of 16 - 1, VRAM bank.
+DEF DMA_ENTRY EQU 7
+DEF DMA_MAX   EQU 8
+
+; Queue: A = ROM bank, HL = source, DE = VRAM address, B = blocks - 1, C = VRAM bank.
+QueueDma:
+    push bc
+    push de
+    push hl
+    ld b, a
+    ld a, [wDmaTail]
+    ld c, a
+    add a, a
+    add a, a
+    add a, a
+    sub c                       ; * 7
+    ld l, a
+    ld h, 0
+    ld de, wDmaQ
+    add hl, de
+    ld a, b
+    ld [hl+], a                 ; bank
+    pop de                      ; source
+    ld a, e
+    ld [hl+], a
+    ld a, d
+    ld [hl+], a
+    pop de                      ; VRAM address
+    ld a, e
+    ld [hl+], a
+    ld a, d
+    ld [hl+], a
+    pop bc
+    ld a, b
+    ld [hl+], a                 ; blocks - 1
+    ld [hl], c                  ; VRAM bank
+    ld hl, wDmaTail
+    inc [hl]
+    ret
+
+; One queued copy, from VBlank.
+DmaStep:
+    ld a, [wDmaHead]
+    ld b, a
+    ld a, [wDmaTail]
+    cp b
+    ret z
+    ld a, b
+    add a, a
+    add a, a
+    add a, a
+    sub b
+    ld l, a
+    ld h, 0
+    ld de, wDmaQ
+    add hl, de
+    ld a, [hl+]
+    ld [MBC_ROMB0], a
+    ld a, [hl+]
+    ldh [rHDMA2], a
+    ld a, [hl+]
+    ldh [rHDMA1], a
+    ld a, [hl+]
+    ldh [rHDMA4], a
+    ld a, [hl+]
+    ldh [rHDMA3], a
+    ld a, [hl+]
+    ld c, a
+    ld a, [hl]
+    ldh [rVBK], a
+    ld a, c
+    ldh [rHDMA5], a             ; copies now
+    xor a
+    ldh [rVBK], a
+    ld a, [wCurBank]
+    ld [MBC_ROMB0], a
+    ld a, [wDmaHead]
+    inc a
+    ld [wDmaHead], a
+    ld b, a
+    ld a, [wDmaTail]
+    cp b
+    ret nz
+    xor a                       ; empty: back to the start
+    ld [wDmaHead], a
+    ld [wDmaTail], a
+    ret
+
+; Run the whole queue now (LCD off).
+DmaFlush:
+    ld a, [wDmaHead]
+    ld b, a
+    ld a, [wDmaTail]
+    cp b
+    ret z
+    call DmaStep
+    jr DmaFlush
+
+; Copy BC bytes from bank A, address DE, to HL (any RAM, or VRAM with the LCD off).
+CopyFromBank:
+    ld [MBC_ROMB0], a
+    call MemCopy
+    ld a, [wCurBank]
+    ld [MBC_ROMB0], a
+    ret
+
+; Palette data in bank A at DE (B palettes) into wPalTarget at palette C.
+SetPalsFromBank:
+    ld [MBC_ROMB0], a
+    ld a, c
+    call SetPals
+    ld a, [wCurBank]
+    ld [MBC_ROMB0], a
+    ret
+
+; Sticker A: A = its ROM bank, HL = its picture (32x32, sprite order), DE = its palette.
+StickerInfo:
+    ld l, a
+    ld h, 0
+    ld d, h
+    ld e, l
+    add hl, hl
+    add hl, hl
+    add hl, de                  ; * 5
+    ld de, StickerTable
+    add hl, de
+    ld a, [hl+]
+    ld b, a
+    ld a, [hl+]
+    ld e, a
+    ld a, [hl+]
+    ld d, a
+    push de
+    ld a, [hl+]
+    ld e, a
+    ld d, [hl]
+    pop hl
+    ld a, b
     ret
 
 ; Copy all 128 palette bytes now (only with the LCD off).
@@ -721,7 +927,7 @@ ClearOam:
 ; Hide sprites from HL to the end of the table except the kernel's (36-39).
 HideFrom:
     ld a, l
-    cp LOW(ShadowOAM + OAM_HINT)
+    cp LOW(ShadowOAM + OAM_BURST)
     ret nc
     xor a
     ld [hl+], a
@@ -819,13 +1025,16 @@ SetBank:
     ld [MBC_ROMB0], a
     ret
 
+; Wait for the start of the next VBlank (a frame that ran long waits for the
+; one after, rather than working at the top of the screen).
 WaitVBlank:
+    xor a
+    ldh [hVBlank], a
+.wait:
     halt
     ldh a, [hVBlank]
     and a
-    jr z, WaitVBlank
-    xor a
-    ldh [hVBlank], a
+    jr z, .wait
     ret
 
 LcdOff:
@@ -1058,7 +1267,10 @@ LoadTiles:
 INCLUDE "sound.asm"
 INCLUDE "save.asm"
 INCLUDE "celebrate.asm"
+INCLUDE "pick.asm"
+INCLUDE "dress.asm"
 INCLUDE "gen/kernel.inc"
+INCLUDE "gen/stickers.inc"
 
 SECTION "Fade table", ROM0[$3E00]
 INCLUDE "gen/fade.inc"
@@ -1068,8 +1280,7 @@ INCLUDE "title.asm"
 INCLUDE "hub.asm"
 INCLUDE "look.asm"
 INCLUDE "book.asm"
+INCLUDE "parent.asm"
 INCLUDE "gen/bank1.inc"
 
-SECTION "Bubble Wand", ROMX[$4000], BANK[2]
-INCLUDE "games/bubble.asm"
-INCLUDE "gen/bubble.inc"
+INCLUDE "gen/games.inc"

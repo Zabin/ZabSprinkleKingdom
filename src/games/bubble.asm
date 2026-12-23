@@ -46,6 +46,9 @@ BubbleWand:
     jp BubbleUpdate
     db STK_FIRST_BUBBLE, STK_COUNT_BUBBLE
     db GAME_BUBBLE
+    ret                         ; (no questions: not a pick game)
+    nop
+    nop
 
 BubbleEnter:
     ld hl, $8000
@@ -110,8 +113,8 @@ BubbleEnter:
     jp MusicPlay
 
 BubbleLevels:                   ; to pop, start range, rise speed, gap between bubbles, (spare)
-    db 8, 48, $60, 170, 0       ; a new bubble every ~3 s: two or three on screen
-    db 10, 80, $70, 150, 0
+    db 11, 48, $60, 170, 0      ; a new bubble every ~3 s: two or three on screen
+    db 11, 80, $70, 150, 0      ; (8 and 10 were under 30 s at level 1)
     db 12, 136, $80, 130, 0
 
 BubbleUpdate:

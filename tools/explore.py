@@ -411,12 +411,30 @@ ROM = os.path.join(ROOT, 'SprinkleKingdom.gbc')
 NAME = 'sprinklekingdom'
 SYMS = json.load(open(os.path.join(ROOT, 'SprinkleKingdom.sym.json')))
 STATE = {'TITLE': 0, 'HUB': 1, 'LOOK': 2, 'BOOK': 3, 'GAME': 4, 'CELEB': 5,
-         'FADEOUT': 6, 'FADEIN': 7, 'DMG': 8}
+         'FADEOUT': 6, 'FADEIN': 7, 'DMG': 8, 'PARENT': 9}
 STATE_NAME = {v: k for k, v in STATE.items()}
-NUM_STICKERS, NUM_GAMES = 64, 16
+NUM_STICKERS, NUM_GAMES = 160, 32   # room in the save (src/ram.asm)
+SAVE_MAGIC = b'SK3!'                # change with the save block (CLAUDE.md)
 BURST = (600, 3000)                 # frames per burst: rounds last 30-90 s
-# where each game keeps its progress through a round (offset into wGame), by
-# bank, so a round half done is a cell of its own; add a line per new game
+
+
+def _defs():
+    out = {}
+    path = os.path.join(ROOT, 'src', 'gen', 'defs.inc')
+    if os.path.exists(path):
+        for line in open(path):
+            if line.startswith('DEF '):
+                _, k, _, v = line.split()[:4]
+                out[k] = int(v[1:], 16) if v.startswith('$') else int(v)
+    return out
+
+
+DEFS = _defs()
+# which game is on, by wGameNum: its key in tools/games/ (for its bot)
+GAME_KEY = {v: k[5:].lower() for k, v in DEFS.items() if k.startswith('GAME_')}
+# a game that keeps its own count of progress through a round (offset into
+# wGame), by bank. Every other game fills the kernel's dots (row 1), so the
+# filled dots are its progress and a round half done is a cell of its own.
 PROGRESS = {2: 1}                   # Bubble Wand: gCount, bubbles popped
 
 
@@ -451,8 +469,7 @@ def cell(mc):
     kinds = sum(1 for s in stickers(mc) if s)
     played = min(sum(rounds(mc)), 12)
     if name in ('GAME', 'CELEB'):
-        off = PROGRESS.get(rd(mc, 'wGameBank'))
-        prog = rd(mc, 'wGame', off) // 2 if off is not None and name == 'GAME' else 0
+        prog = progress(mc) // 2 if name == 'GAME' else 0
         return (name, rd(mc, 'wGameNum'), rd(mc, 'wLevel'), played, kinds // 2, prog)
     if name == 'HUB':
         return (name, rd(mc, 'wHubSel'), played, kinds // 2)
@@ -461,6 +478,16 @@ def cell(mc):
     if name == 'BOOK':
         return (name, rd(mc, 'wBookSel') // 4, kinds // 2)
     return (name,)
+
+
+def progress(mc):
+    off = PROGRESS.get(rd(mc, 'wGameBank'))
+    if off is not None:
+        return rd(mc, 'wGame', off)
+    x, n, full = rd(mc, 'wDotX'), rd(mc, 'wDotN'), DEFS.get('T_DOT_FULL')
+    if not 0 < n <= 20 or x + n > 20:
+        return 0
+    return sum(mc.m[0x9800 + 32 + x + i] == full for i in range(n))
 
 
 def depth(c):
@@ -486,6 +513,15 @@ def coverage(cells):
     }
 
 
+def game_name(num):
+    key = GAME_KEY.get(num)
+    try:
+        from screenshots import NAMES
+        return NAMES.get(key, key or 'a game')
+    except Exception:                   # noqa: BLE001
+        return key or 'a game'
+
+
 def showcase(cells):
     """Up to eight cells for the contact sheet: the deepest of each kind."""
     out, used = [], set()
@@ -501,7 +537,7 @@ def showcase(cells):
     for lv in (3, 2, 1):
         c = best('GAME', lambda c: (c[2] == lv, c[5], c[3]))
         if c and c[2] == lv:
-            take(c, f"Bubble Wand level {lv}, {c[3]} round{'s' if c[3] != 1 else ''} done")
+            take(c, f"{game_name(c[1])} level {lv}, {c[3]} round{'s' if c[3] != 1 else ''} done")
     c = best('CELEB', lambda c: (c[2], c[3]))
     take(c, f'celebration, level {c[2]}' if c else '')
     c = best('BOOK', lambda c: c[2])
@@ -577,7 +613,7 @@ class Checks:
         if st == STATE['GAME'] and not 1 <= rd(mc, 'wLevel') <= 3:
             return self.broke('level-out-of-range', rd(mc, 'wLevel'))
         # the save block: once valid it stays valid, and nothing earned is lost
-        magic = bytes(rd(mc, 'wMagic', i) for i in range(4)) == b'SK1!'
+        magic = bytes(rd(mc, 'wMagic', i) for i in range(4)) == SAVE_MAGIC
         if self.magic and not magic:
             return self.broke('save-magic-lost', bytes(rd(mc, 'wMagic', i) for i in range(4)))
         self.magic = self.magic or magic
@@ -628,6 +664,10 @@ class BotView:
         self.m = self.mc.m
         self.pb = self.mc.pb
         self.held = set()
+        self.base = syms_of(self.mc)['wGame']
+
+    def at(self, name, off):
+        return rd(self.mc, name, off)
 
     @property
     def frames(self):
@@ -658,9 +698,10 @@ class BotView:
 
 
 class Policy:
-    """How the explorer plays a burst. When Bubble Wand is on, some bursts are
-    the slow-learner bot (right move with chance 0.5-0.9 after a 0.8-1.5 s
-    reaction), so rounds finish and levels and stickers come. The rest are a
+    """How the explorer plays a burst. When a game is on, some bursts are a
+    playbot player (slow learner, learner or quick, with the game's own bot
+    from tools/games/ for the right move), so rounds finish and levels and
+    stickers come. The rest are a
     toddler: random buttons held for a while, A and B most, the d-pad, Start
     now and then (a long Start goes home), sometimes nothing at all."""
 
@@ -675,12 +716,28 @@ class Policy:
 
     def drive(self, ex, end, out_dir):
         mc = ex.mc
-        if self.kind != 'learner' or rd(mc, 'wState') != STATE['GAME'] or rd(mc, 'wGameBank') != 2:      # Bubble Wand's bank
+        if self.kind != 'learner' or rd(mc, 'wState') != STATE['GAME']:
             return False
-        from harness import bubble_bot
+        key = GAME_KEY.get(rd(mc, 'wGameNum'))
+        if key is None:
+            return False
+        import importlib
+        import playbot
+        mod = importlib.import_module('games.' + key)
+        style = getattr(mod, 'BOT_STYLE', 'tap')
+        rng = random.Random(self.rng.randrange(1 << 30))
+        player = playbot.Player(self.rng.choice(('slow', 'learner', 'quick')), rng)
         g = BotView(ex, out_dir)
-        bubble_bot(g, limit=end - mc.frame, p_right=self.rng.choice((0.5, 0.7, 0.9)),
-                   rng=random.Random(self.rng.randrange(1 << 30)), react=self.rng.randint(48, 90))
+        held, t = None, 0
+        while rd(mc, 'wState') == STATE['GAME'] and mc.frame < end:
+            b = player.step(g, t, mod.bot, style)
+            if b != held:
+                g.let_go()
+                if b:
+                    g.hold(b)
+                held = b
+            g.tick()
+            t += 1                      # a broken rule raises Broken in tick
         g.let_go()
         return True
 

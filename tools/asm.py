@@ -14,6 +14,7 @@ Game Boy assembly:
         db 1, 2, "TEXT", HIGH(Label), LOW(Label)
         dw Label
         ds 16                       ; reserve (RAM) or zero-fill (ROM)
+    ALIGN 16                    ; pad to a multiple of 16
     INCLUDE "file.inc"              ; path relative to the including file
 
 Numbers: 123, $7F, %1010, 'A'. Expressions use + - * / % << >> & | ^ ~ ( )
@@ -320,6 +321,11 @@ class Assembler:
         parts = s.split(None, 1)
         mn = parts[0].lower()
         ops = split_operands(parts[1]) if len(parts) > 1 else []
+        if mn == 'align':                   # ALIGN n: pad to a multiple of n
+            n = self.value(ops[0], '', True)
+            pad = (-self.pc) % n
+            self.put([0] * pad, final, emit=(self.sect in ROM_SECTS))
+            return
         if mn in ('db', 'dw', 'ds'):
             data = []
             if mn == 'ds':

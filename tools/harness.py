@@ -33,6 +33,7 @@ class Game:
         self.pb.set_emulation_speed(0)
         self.m = self.pb.memory
         self.frames = 0
+        self.base = SYMS['wGame']
         self.held = set()
         self.masks = bytearray()    # buttons held on each frame, for a replay (explore.py)
         self.pokes = []             # RAM set from outside: [frame, address, value]
@@ -46,6 +47,10 @@ class Game:
     def __setitem__(self, name, value):
         self.pokes.append([self.frames, SYMS[name], value])
         self.m[SYMS[name]] = value
+
+    def set_at(self, name, off, value):
+        self.pokes.append([self.frames, SYMS[name] + off, value])
+        self.m[SYMS[name] + off] = value
 
     @property
     def frame(self):                # the name explore.Checks uses

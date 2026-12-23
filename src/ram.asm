@@ -9,11 +9,13 @@ DEF STATE_CELEB   EQU 5
 DEF STATE_FADEOUT EQU 6
 DEF STATE_FADEIN  EQU 7
 DEF STATE_DMG     EQU 8
+DEF STATE_PARENT  EQU 9
 
-DEF NUM_STICKERS  EQU 64        ; room in the save for this many stickers
-DEF NUM_GAMES     EQU 16
+DEF NUM_STICKERS  EQU 160       ; room in the save for this many stickers
+DEF NUM_GAMES     EQU 32
 DEF HOME_HOLD     EQU 120       ; frames of Start held to go home (2 s)
 DEF IDLE_HINT     EQU 900       ; frames with no press before a hint (15 s)
+DEF OAM_BURST     EQU 30 * 4    ; sprites 30-35: the kernel's sparkle burst
 DEF OAM_HINT      EQU 36 * 4    ; sprites 36-37: the kernel's hint
 DEF OAM_METER     EQU 38 * 4    ; sprites 38-39: the kernel's home meter
 DEF GAME_RAM_SIZE EQU 128
@@ -52,6 +54,49 @@ wJobW:: ds 1
 wJobH:: ds 1
 wJobTiles:: ds 16
 wJobAttrs:: ds 16
+
+; VRAM copies waiting for VBlank (see QueueDma)
+wDmaQ:: ds 7 * 8
+wDmaHead:: ds 1
+wDmaTail:: ds 1
+wBookPage:: ds 1
+
+; the pick engine (pick.asm), dots and sparkles
+wPkMode:: ds 1
+wPkN:: ds 1
+wPkC:: ds 1
+wPkGoal:: ds 1
+wPkState:: ds 1
+wPkSel:: ds 1
+wPkRight:: ds 1
+wPkCount:: ds 1
+wPkTimer:: ds 1
+wPkX:: ds 1
+wPkPics:: ds 8 * 4
+wPkMiss:: ds 1                  ; misses on this question
+wPmP:: ds 2
+wPmC:: ds 2
+wPmPal:: ds 2
+wPmK:: ds 1
+wPmPalN:: ds 1
+wPmLast:: ds 1
+wPmItems:: ds 4
+wPmFixPal:: ds 1                ; each item keeps its own colours (pick games)
+wPtQ:: ds 2                     ; this level's question table (PickTable)
+wDrData:: ds 2                  ; dress-up: the parts (in the game's bank)
+wDrGoal:: ds 1                  ; dress-up: shows in a round
+wDrFlash:: ds 1
+wDotPend:: ds 1                 ; a dot waiting for the job buffer (+1)                 ; dress-up: 1 = a camera flash when showing off
+wDotN:: ds 1
+wDotX:: ds 1
+wBurstT:: ds 1
+wBurstY:: ds 1
+wBurstX:: ds 1
+wPaintLast:: ds 1
+wHuntLast:: ds 1
+wSplit:: ds 1
+wParentHold:: ds 1              ; frames of Select+B held on the carousel
+wParentSel:: ds 1               ; the name letter being changed                   ; 1: rows 0-1 don't scroll (see the STAT interrupt)                ; Shape Hunt: the layout last time               ; Paint the Unicorn: the picture last time
 
 wSCX:: ds 1
 wSCY:: ds 1
@@ -99,13 +144,14 @@ wTitleT:: ds 1
 
 ; ---- the save block (copied to and from battery RAM) ----
 wSave::
-wMagic:: ds 4                   ; "SK1!"
+wMagic:: ds 4                   ; "SK3!"
 wStickers:: ds NUM_STICKERS     ; how many of each sticker
 wLookHair:: ds 1
 wLookSkin:: ds 1
 wLookDress:: ds 1
 wLastItem:: ds 1                ; the carousel item in front last time
 wRounds:: ds NUM_GAMES          ; rounds finished per game (to 255)
+wName:: ds 8                    ; R's name from the grown-ups' menu: 1-26 = A-Z, 0 = none
 wSaveEnd::
 DEF SAVE_LEN EQU wSaveEnd - wSave
 
