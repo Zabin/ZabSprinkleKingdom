@@ -411,13 +411,49 @@ ROM = os.path.join(ROOT, 'SprinkleKingdom.gbc')
 NAME = 'sprinklekingdom'
 SYMS = json.load(open(os.path.join(ROOT, 'SprinkleKingdom.sym.json')))
 STATE = {'TITLE': 0, 'HUB': 1, 'LOOK': 2, 'BOOK': 3, 'GAME': 4, 'CELEB': 5,
-         'FADEOUT': 6, 'FADEIN': 7, 'DMG': 8}
+         'FADEOUT': 6, 'FADEIN': 7, 'DMG': 8, 'PARENT': 9}
 STATE_NAME = {v: k for k, v in STATE.items()}
-NUM_STICKERS, NUM_GAMES = 64, 16
 BURST = (600, 3000)                 # frames per burst: rounds last 30-90 s
-# where each game keeps its progress through a round (offset into wGame), by
-# bank, so a round half done is a cell of its own; add a line per new game
-PROGRESS = {2: 1}                   # Bubble Wand: gCount, bubbles popped
+ROUND_SECONDS = 300                 # playbot.py's LIMIT: a round this long is stuck
+# where a game keeps its progress through a round (offset into wGame), by key;
+# a game not listed counts the nonzero bytes among its first 16 (a rough mark)
+PROGRESS = {'bubble': 1}            # Bubble Wand: gCount, bubbles popped
+
+
+def _defs():
+    """Constants from src/gen/defs.inc (made by build.py): game numbers and sizes."""
+    out = {}
+    path = os.path.join(ROOT, 'src', 'gen', 'defs.inc')
+    if os.path.exists(path):
+        for line in open(path):
+            if line.startswith('DEF '):
+                parts = line.split()
+                if len(parts) >= 4:
+                    v = parts[3]
+                    try:
+                        out[parts[1]] = int(v[1:], 16) if v.startswith('$') else int(v)
+                    except ValueError:
+                        pass
+    return out
+
+
+DEFS = _defs()
+GAMES = {}                          # game number -> key, from build.GAMES
+try:
+    import build as _build
+    for _k in _build.GAMES:
+        if f'GAME_{_k.upper()}' in DEFS:
+            GAMES[DEFS[f'GAME_{_k.upper()}']] = _k
+except Exception:                   # noqa: BLE001  (an older tree with one game)
+    GAMES = {0: 'bubble'}
+
+
+def _ram_size(name, nxt):
+    return SYMS[nxt] - SYMS[name] if name in SYMS and nxt in SYMS else 0
+
+
+NUM_STICKERS = DEFS.get('NUM_STICKERS') or 160
+NUM_GAMES = DEFS.get('NUM_GAMES') or 32
 
 
 def syms_of(mc):
@@ -443,74 +479,105 @@ def rounds(mc):
     return [mc.m[base + i] for i in range(NUM_GAMES)]
 
 
+def game_key(mc):
+    return GAMES.get(rd(mc, 'wGameNum'), str(rd(mc, 'wGameNum')))
+
+
+def progress(mc):
+    off = PROGRESS.get(game_key(mc))
+    if off is not None:
+        return rd(mc, 'wGame', off) // 2
+    return sum(1 for i in range(16) if rd(mc, 'wGame', i)) // 2
+
+
 def cell(mc):
     st = rd(mc, 'wState')
     if st not in STATE_NAME or st in (STATE['FADEOUT'], STATE['FADEIN']):
         return None
     name = STATE_NAME[st]
     kinds = sum(1 for s in stickers(mc) if s)
-    played = min(sum(rounds(mc)), 12)
+    played = min(sum(rounds(mc)), 40) // 2
     if name in ('GAME', 'CELEB'):
-        off = PROGRESS.get(rd(mc, 'wGameBank'))
-        prog = rd(mc, 'wGame', off) // 2 if off is not None and name == 'GAME' else 0
-        return (name, rd(mc, 'wGameNum'), rd(mc, 'wLevel'), played, kinds // 2, prog)
+        prog = progress(mc) if name == 'GAME' else 0
+        return (name, game_key(mc), rd(mc, 'wLevel'), played, kinds // 4, prog)
     if name == 'HUB':
-        return (name, rd(mc, 'wHubSel'), played, kinds // 2)
+        return (name, rd(mc, 'wHubSel'), played, kinds // 4)
     if name == 'LOOK':
         return (name, rd(mc, 'wLookRow'), rd(mc, 'wLookHair'), rd(mc, 'wLookSkin'), rd(mc, 'wLookDress'))
     if name == 'BOOK':
-        return (name, rd(mc, 'wBookSel') // 4, kinds // 2)
+        return (name, rd(mc, 'wBookSel') // 4, kinds // 4)
     return (name,)
 
 
 def depth(c):
     if c[0] in ('GAME', 'CELEB'):
-        return 0.15 * c[2] + 0.05 * c[3] + 0.05 * c[4] + 0.02 * c[5]
+        return 0.12 * c[2] + 0.03 * c[3] + 0.03 * c[4] + 0.02 * c[5]
     if c[0] in ('HUB', 'BOOK'):
-        return 0.03 * c[-1]
+        return 0.02 * c[-1]
     return 0
 
 
 def coverage(cells):
+    games = sorted({c[1] for c in cells if c[0] == 'GAME'})
+    by_game = {}
+    for c in cells:
+        if c[0] in ('GAME', 'CELEB'):
+            g = by_game.setdefault(c[1], {'levels': set(), 'celebrations': 0, 'situations': 0})
+            g['situations'] += 1
+            if c[0] == 'GAME':
+                g['levels'].add(c[2])
+            else:
+                g['celebrations'] += 1
     return {
         'screens': sorted({c[0] for c in cells}),
-        'games_played': sorted({c[1] for c in cells if c[0] == 'GAME'}),
+        'games_played': games,
+        'games_total': len(GAMES),
+        'games_not_reached': sorted(set(GAMES.values()) - set(games)),
         'levels_reached': sorted({c[2] for c in cells if c[0] == 'GAME'}),
-        'most_rounds_finished': max([c[3] for c in cells if c[0] in ('GAME', 'CELEB')] +
-                                    [c[2] for c in cells if c[0] == 'HUB'] or [0]),
-        'most_sticker_kinds': max([c[4] for c in cells if c[0] in ('GAME', 'CELEB')] +
-                                  [c[-1] for c in cells if c[0] in ('HUB', 'BOOK')] or [0]) * 2,
+        'by_game': {k: {'levels': sorted(v['levels']), 'celebrations': v['celebrations'],
+                        'situations': v['situations']} for k, v in sorted(by_game.items())},
+        'most_rounds_finished': 2 * max([c[3] for c in cells if c[0] in ('GAME', 'CELEB')] +
+                                        [c[2] for c in cells if c[0] == 'HUB'] or [0]),
+        'most_sticker_kinds': 4 * max([c[4] for c in cells if c[0] in ('GAME', 'CELEB')] +
+                                      [c[-1] for c in cells if c[0] in ('HUB', 'BOOK')] or [0]),
         'celebrations_seen': sum(1 for c in cells if c[0] == 'CELEB'),
         'hub_items_seen': sorted({c[1] for c in cells if c[0] == 'HUB'}),
         'looks_tried': len({c[2:] for c in cells if c[0] == 'LOOK'}),
     }
 
 
+def label_of(key):
+    """The game's name as the README gives it (tools/screenshots.py NAMES)."""
+    try:
+        import sys
+        sys.path.insert(0, HERE)
+        from screenshots import NAMES
+        return NAMES.get(key, key)
+    except Exception:               # noqa: BLE001
+        return key
+
+
 def showcase(cells):
-    """Up to eight cells for the contact sheet: the deepest of each kind."""
+    """Up to eight cells for the contact sheet: games at their highest level
+    (as many different games as fit), a celebration and the sticker book."""
     out, used = [], set()
 
     def take(c, label):
         if c is not None and c not in used:
             used.add(c)
             out.append((c, label))
-
-    def best(kind, key):
-        xs = sorted((c for c in cells if c[0] == kind), key=key, reverse=True)
-        return xs[0] if xs else None
-    for lv in (3, 2, 1):
-        c = best('GAME', lambda c: (c[2] == lv, c[5], c[3]))
-        if c and c[2] == lv:
-            take(c, f"Bubble Wand level {lv}, {c[3]} round{'s' if c[3] != 1 else ''} done")
-    c = best('CELEB', lambda c: (c[2], c[3]))
-    take(c, f'celebration, level {c[2]}' if c else '')
-    c = best('BOOK', lambda c: c[2])
-    take(c, f'sticker book, {c[2] * 2}+ kinds' if c else '')
-    c = best('HUB', lambda c: (c[2], c[3]))
-    take(c, 'carousel' if c else '')
-    looks = [c for c in cells if c[0] == 'LOOK']
-    take(looks[len(looks) // 2] if looks else None, 'mirror')
-    take(best('TITLE', lambda c: 0), 'title')
+    games = sorted((c for c in cells if c[0] == 'GAME'), key=lambda c: (c[2], c[5], c[3]), reverse=True)
+    seen = set()
+    for c in games:
+        if len(out) >= 6:
+            break
+        if c[1] not in seen:
+            seen.add(c[1])
+            take(c, f'{label_of(c[1])}, level {c[2]}')
+    cs = sorted((c for c in cells if c[0] == 'CELEB'), key=lambda c: (c[2], c[3]), reverse=True)
+    take(cs[0] if cs else None, f'celebration, {label_of(cs[0][1])}' if cs else '')
+    bs = sorted((c for c in cells if c[0] == 'BOOK'), key=lambda c: c[2], reverse=True)
+    take(bs[0] if bs else None, f'sticker book, {bs[0][2] * 4}+ kinds' if bs else '')
     return out[:8]
 
 
@@ -520,7 +587,7 @@ class Checks:
     that breaks it on purpose."""
 
     SCREEN_EVERY = 30
-    ROUND_LIMIT = 60 * 180          # a round with presses ends within 3 minutes
+    ROUND_LIMIT = 60 * ROUND_SECONDS    # a round with plenty of presses ends by then
 
     def __init__(self, mc):
         self.mc = mc
@@ -575,11 +642,13 @@ class Checks:
             self.frozen = 0
         self.last_frame_byte = fb
         if st == STATE['GAME'] and not 1 <= rd(mc, 'wLevel') <= 3:
-            return self.broke('level-out-of-range', rd(mc, 'wLevel'))
-        # the save block: once valid it stays valid, and nothing earned is lost
-        magic = bytes(rd(mc, 'wMagic', i) for i in range(4)) == b'SK1!'
+            return self.broke('level-out-of-range', rd(mc, 'wLevel'), where=game_key(mc))
+        # the save block: once valid it stays valid ("SK" + version + "!"),
+        # and nothing earned is ever lost
+        m4 = bytes(rd(mc, 'wMagic', i) for i in range(4))
+        magic = m4[:2] == b'SK' and m4[3:] == b'!'
         if self.magic and not magic:
-            return self.broke('save-magic-lost', bytes(rd(mc, 'wMagic', i) for i in range(4)))
+            return self.broke('save-magic-lost', m4)
         self.magic = self.magic or magic
         if mc.frame % 10 == 0:
             s, r = stickers(mc), rounds(mc)
@@ -593,17 +662,15 @@ class Checks:
             if self.in_game is None:
                 self.in_game, self.presses = mc.frame, 0
             joy = rd(mc, 'wJoyHeld')
-            if joy & ~self.last_joy & 0x0F:     # a new A, B, Select or Start... or d-pad
-                self.presses += 1
-            elif joy & ~self.last_joy:
+            if joy & ~self.last_joy:
                 self.presses += 1
             self.last_joy = joy
             if mc.frame - self.in_game > self.ROUND_LIMIT:
                 if self.presses >= 120:
                     return self.broke('round-never-ends',
-                                      f'game {rd(mc, "wGameNum")} level {rd(mc, "wLevel")}: '
-                                      f'{self.presses} presses in 3 min and no celebration',
-                                      where=(rd(mc, 'wGameNum'), rd(mc, 'wLevel')))
+                                      f'{label_of(game_key(mc))} level {rd(mc, "wLevel")}: '
+                                      f'{self.presses} presses in {ROUND_SECONDS} s and no celebration',
+                                      where=(game_key(mc), rd(mc, 'wLevel')))
                 self.in_game, self.presses = mc.frame, 0
         else:
             self.in_game = None
@@ -620,13 +687,15 @@ class Checks:
 
 
 class BotView:
-    """Lets harness.bubble_bot drive a Machine: the calls of harness.Game, but
-    every frame is recorded and goes through the explorer's checks."""
+    """Lets playbot.py's players and each game's bot() drive a Machine: the
+    calls of harness.Game, but every frame is recorded and goes through the
+    explorer's checks."""
 
     def __init__(self, ex, out_dir):
         self.ex, self.mc, self.out = ex, ex.mc, out_dir
         self.m = self.mc.m
         self.pb = self.mc.pb
+        self.base = SYMS['wGame']
         self.held = set()
 
     @property
@@ -639,6 +708,9 @@ class BotView:
 
     def __getitem__(self, name):
         return rd(self.mc, name)
+
+    def at(self, name, off):
+        return rd(self.mc, name, off)
 
     def tick(self, n=1):
         for _ in range(n):
@@ -656,13 +728,21 @@ class BotView:
             self.held.clear()
         self.mc.set(mask_of(self.held))
 
+    def press(self, b, frames=3, after=3):
+        self.hold(b)
+        self.tick(frames)
+        self.let_go(b)
+        self.tick(after)
+
 
 class Policy:
-    """How the explorer plays a burst. When Bubble Wand is on, some bursts are
-    the slow-learner bot (right move with chance 0.5-0.9 after a 0.8-1.5 s
-    reaction), so rounds finish and levels and stickers come. The rest are a
-    toddler: random buttons held for a while, A and B most, the d-pad, Start
-    now and then (a long Start goes home), sometimes nothing at all."""
+    """How the explorer plays a burst. In a game, most bursts are one of
+    playbot.py's players (slow learner, learner or quick) using that game's
+    own bot(), so rounds finish and levels and stickers come. On the carousel,
+    some bursts walk to a game picked at random and open it, so every game is
+    reached. The rest are a toddler: random buttons held for a while, A and B
+    most, the d-pad, Start now and then (a long Start goes home), sometimes
+    nothing at all."""
 
     def __init__(self, rng):
         self.rng = rng
@@ -671,18 +751,59 @@ class Policy:
     def reset(self):
         self.left = 0
         self.mask = 0
-        self.kind = 'learner' if self.rng.random() < 0.7 else 'toddler'
+        r = self.rng.random()
+        self.kind = 'player' if r < 0.6 else 'pick' if r < 0.75 else 'toddler'
 
     def drive(self, ex, end, out_dir):
         mc = ex.mc
-        if self.kind != 'learner' or rd(mc, 'wState') != STATE['GAME'] or rd(mc, 'wGameBank') != 2:      # Bubble Wand's bank
+        st = rd(mc, 'wState')
+        if self.kind == 'pick' and st == STATE['HUB'] and GAMES:
+            return self.pick(ex, end, out_dir)
+        if self.kind != 'player' or st != STATE['GAME']:
             return False
-        from harness import bubble_bot
+        import importlib
+        try:
+            import playbot
+            mod = importlib.import_module('games.' + game_key(mc))
+        except Exception:               # noqa: BLE001  (no bot for this game)
+            return False
         g = BotView(ex, out_dir)
-        bubble_bot(g, limit=end - mc.frame, p_right=self.rng.choice((0.5, 0.7, 0.9)),
-                   rng=random.Random(self.rng.randrange(1 << 30)), react=self.rng.randint(48, 90))
+        player = playbot.Player(self.rng.choice(('slow', 'learner', 'quick')),
+                                random.Random(self.rng.randrange(1 << 30)))
+        style = getattr(mod, 'BOT_STYLE', 'tap')
+        held, t = None, 0
+        while mc.frame < end and g.state == STATE['GAME']:
+            b = player.step(g, t, mod.bot, style)
+            if b != held:
+                g.let_go()
+                if b:
+                    g.hold(b)
+                held = b
+            g.tick()
+            t += 1
         g.let_go()
         return True
+
+    def pick(self, ex, end, out_dir):
+        """Walk the carousel to a game picked at random and open it."""
+        mc = ex.mc
+        g = BotView(ex, out_dir)
+        num = self.rng.choice(sorted(GAMES))
+        target = 2 + num                                # carousel items: book, mirror, then games
+        # like playbot.py, start some rounds at level 2 or 3 by setting the
+        # rounds finished (only ever up, so nothing earned is lost)
+        lv = self.rng.choice((1, 2, 2, 3, 3))
+        addr = SYMS['wRounds'] + num
+        if mc.m[addr] < (lv - 1) * 3:
+            mc.poke(addr, (lv - 1) * 3)
+        for _ in range(60):
+            if mc.frame >= end or g.state != STATE['HUB'] or g['wHubSel'] == target:
+                break
+            g.press('right')
+            g.tick(24)
+        if g.state == STATE['HUB'] and g['wHubSel'] == target:
+            g.press('a')
+        return False                    # the rest of the burst plays on at random
 
     def next(self, mc):
         if self.left <= 0:

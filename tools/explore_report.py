@@ -1,9 +1,7 @@
 #!/usr/bin/env python3
-"""Build docs/EXPLORE.md, the explorer and bot report, from saved results.
+"""Build docs/EXPLORE.md, the explorer report, from a saved explorer run.
 
-Inputs in docs/playtest/:
-  explore.json   tools/explore.py --out DIR     (DIR/report.json)
-  bots.json      tools/playbot.py --json FILE   (slow learners and the masher)
+Input: docs/playtest/explore.json, from tools/explore.py --out DIR (DIR/report.json).
 
 Writes docs/EXPLORE.md and its chart (docs/playtest/coverage.png). The per-game
 round-time report is docs/PLAYTEST.md (tools/playtest_report.py, from phase 2).
@@ -66,72 +64,58 @@ def table(head, rows):
     return '\n'.join(out)
 
 
+def label_of(key):
+    """The game's name as the README gives it (tools/screenshots.py NAMES)."""
+    try:
+        import sys
+        sys.path.insert(0, HERE)
+        from screenshots import NAMES
+        return NAMES.get(key, key)
+    except Exception:               # noqa: BLE001
+        return key
+
+
 def main():
-    md = ['# Sprinkle Kingdom explorer and bot report', '',
-          'Made by `python3 tools/explore_report.py` from the results in `docs/playtest/`. '
-          'How each tool works is in the README (Playtesting).', '']
-    ex, bots = load('explore.json'), load('bots.json')
-    broken = [r['broken'] for r in (bots or {}).get('learners', []) if r['broken']]
-    if bots and bots['masher'].get('broken'):
-        broken.append(bots['masher']['broken'])
-    broken += [b['rule'] for b in (ex or {}).get('broken', [])]
-    md += ['## At a glance', '', f'- **Rules broken:** {len(broken)} (every frame checked by `explore.Checks`)']
-    if bots:
-        secs = [r['seconds'] for r in bots['learners']]
-        md.append(f"- **Slow-learner rounds:** {len(secs)}, {min(secs):.0f} to {max(secs):.0f} s "
-                  f"(the goal is 30 to 90 s)")
-        short = [r for r in bots['learners'] if r['seconds'] < 30]
-        if short:
-            lv = sorted({r['level'] for r in short})
-            md.append(f"- **Rounds under 30 s:** {len(short)} of {len(secs)}, at level "
-                      f"{', '.join(map(str, lv))}: shorter than the goal")
-        m = bots['masher']
-        md.append(f"- **Masher:** {m['minutes']} minutes, {m['rounds']} of {m['games']} rounds finished, "
-                  f"longest {m['longest_round_s']} s")
-    if ex:
-        md.append(f"- **Explorer:** {ex['cells']} situations, {ex['minutes_played'] / 60:.1f} hours of play "
-                  f"in {ex['minutes_wall']:.0f} minutes")
-    md.append('')
-
-    if ex:
-        cov = ex['coverage']
-        md += ['## Explorer: where play reached', '',
-               '![Places the explorer reached](playtest/explore-sheet.png)', '']
-        pts = [(t[2] / 3600, t[1]) for t in ex['timeline']]
-        chart = line_chart(os.path.join(DATA, 'coverage.png'), [('situations', pts)],
-                           'minutes of play', 'situations found')
-        md += [f'![Situations found against minutes of play]({chart})', '']
-        md += [table(['What', 'Reached'], [
-            ['Screens', ', '.join(SCREEN.get(s, s.lower()) for s in cov['screens'])],
-            ['Bubble Wand levels', ', '.join(map(str, cov['levels_reached']))],
-            ['Rounds finished in one save', f"{cov['most_rounds_finished']}+"],
-            ['Celebrations', cov['celebrations_seen']],
-            ['Sticker kinds in one save', f"{cov['most_sticker_kinds']}+"],
-            ['Carousel items', len(cov['hub_items_seen'])],
-            ['Mirror looks tried', cov['looks_tried']],
-        ]), '']
-        md += ['No rule broke.' if not ex['broken'] else 'Rules broken (replays in `tests/replays/`):']
-        md += [f"- `{b['rule']}` at frame {b['frame']}: {b['detail']}" for b in ex['broken']]
-        md += ['', f"Build `{ex['rom_sha1'][:10]}`. "
-               '`python3 tools/explore.py --minutes 15 --seed 7 --out /tmp/ex --sheet docs/playtest/explore-sheet.png`, '
-               'then copy `/tmp/ex/report.json` to `docs/playtest/explore.json`.', '']
-
-    if bots:
-        md += ['## Slow learners: seconds per round', '',
-               'The bot makes the right move with chance P after a 0.8 to 1.5 s reaction, '
-               'otherwise presses something at random.', '']
-        rows = []
-        for lv in (1, 2, 3):
-            row = [f'Level {lv}']
-            for p in (0.5, 0.7, 0.9):
-                t = [r['seconds'] for r in bots['learners'] if r['level'] == lv and r['p_right'] == p]
-                row.append(f"{statistics.median(t):.0f} s ({min(t):.0f}-{max(t):.0f})" if t else '')
-            rows.append(row)
-        md += [table(['', 'P = 0.5', 'P = 0.7', 'P = 0.9'], rows), '']
-        md += ['`python3 tools/playbot.py --json docs/playtest/bots.json`', '']
-
-    md += ['Round times for every game, from the bot players at every level, are in the '
-           '[playtest report](PLAYTEST.md) (`tools/playtest_report.py`).', '']
+    md = ['# Sprinkle Kingdom explorer report', '',
+          'Made by `python3 tools/explore_report.py` from `docs/playtest/explore.json`. '
+          'How the explorer works is in the README (Playtesting). Round times for every game, '
+          'from the bot players at every level, are in the [playtest report](PLAYTEST.md).', '']
+    ex = load('explore.json')
+    if not ex:
+        open(OUT, 'w').write('\n'.join(md + ['No explorer run saved yet.']) + '\n')
+        return
+    cov = ex['coverage']
+    md += ['## At a glance', '',
+           f"- **Rules broken:** {len(ex['broken'])} (every frame checked by `explore.Checks`)",
+           f"- **Explorer:** {ex['cells']} situations, {ex['minutes_played'] / 60:.1f} hours of play "
+           f"in {ex['minutes_wall']:.0f} minutes",
+           f"- **Games reached:** {len(cov['games_played'])} of {cov.get('games_total', len(cov['games_played']))}"
+           + (f" (not {', '.join(label_of(k) for k in cov['games_not_reached'])})" if cov.get('games_not_reached') else ''),
+           f"- **Celebrations:** {cov['celebrations_seen']} situations right after a round", '',
+           '## Where play reached', '',
+           '![Places the explorer reached](playtest/explore-sheet.png)', '']
+    pts = [(t[2] / 3600, t[1]) for t in ex['timeline']]
+    chart = line_chart(os.path.join(DATA, 'coverage.png'), [('situations', pts)],
+                       'minutes of play', 'situations found')
+    md += [f'![Situations found against minutes of play]({chart})', '']
+    md += [table(['What', 'Reached'], [
+        ['Screens', ', '.join(SCREEN.get(s, s.lower()) for s in cov['screens'])],
+        ['Levels', ', '.join(map(str, cov['levels_reached']))],
+        ['Rounds finished in one save', f"{cov['most_rounds_finished']}+"],
+        ['Sticker kinds in one save', f"{cov['most_sticker_kinds']}+"],
+        ['Carousel items', len(cov['hub_items_seen'])],
+        ['Mirror looks tried', cov['looks_tried']],
+    ]), '']
+    if cov.get('by_game'):
+        md += ['## Each game', '']
+        rows = [[label_of(k), ', '.join(map(str, v['levels'])) or '-', v['situations'], v['celebrations']]
+                for k, v in sorted(cov['by_game'].items(), key=lambda kv: label_of(kv[0]))]
+        md += [table(['Game', 'Levels reached', 'Situations', 'Celebrations'], rows), '']
+    md += ['No rule broke.' if not ex['broken'] else 'Rules broken (replays in `tests/replays/`):']
+    md += [f"- `{b['rule']}` at frame {b['frame']}: {b['detail']}" for b in ex['broken']]
+    md += ['', f"Build `{ex['rom_sha1'][:10]}`. "
+           '`python3 tools/explore.py --minutes 30 --seed 7 --out /tmp/ex --sheet docs/playtest/explore-sheet.png`, '
+           'then copy `/tmp/ex/report.json` to `docs/playtest/explore.json`.', '']
     open(OUT, 'w').write('\n'.join(md) + '\n')
     print('wrote', OUT)
 

@@ -56,27 +56,27 @@ Bunny Quest) that now knows ROM banks.
 
 ## Playtesting
 
-![Places the explorer reached: Bubble Wand at levels 1 to 3, a celebration, the sticker book, the carousel, the mirror and the title](docs/playtest/explore-sheet.png)
+![Places the explorer reached: games at their highest level, a celebration and the sticker book](docs/playtest/explore-sheet.png)
 
-*What `tools/explore.py` reached in 15 minutes (about 8 hours of play, Dec 22, 2026).*
+*What `tools/explore.py` reached in 30 minutes (about 18 hours of play, Dec 23, 2026): all 28 games, at levels 1 to 3, 205 celebrations. It found one bug, in Magic Shape Box (see the [explorer report](docs/EXPLORE.md)).*
 
-**[Explorer and bot report](docs/EXPLORE.md):** the explorer's coverage, slow-learner round times for Bubble Wand and the masher, with a chart. Round times for every game are in the [playtest report](docs/PLAYTEST.md).
+**[Explorer report](docs/EXPLORE.md):** what the explorer reached in each game, with a chart. Round times for every game are in the [playtest report](docs/PLAYTEST.md).
 
 - **Explorer:** keeps a save state for each new situation (screen, game,
   level, rounds finished, stickers, how far into the round) and plays on from
-  the rarely tried ones, as a toddler or as the slow-learner bot. It reaches
-  all three Bubble Wand levels and a fuller sticker book in minutes.
+  the rarely tried ones: as one of `playbot.py`'s players using the game's own
+  `bot()`, by walking the carousel to a random game, or as a toddler.
   `--sheet FILE.png` saves a picture like the one above.
 - **Checks every frame:** the CPU stays in ROM, VBlank work ends in time, the
   save stays valid, stickers and rounds never go down, a round with plenty of
-  presses always ends, and the screen never sits one flat colour. The bots in
-  `playbot.py` run the same checks.
+  presses always ends, and the screen never sits one flat colour.
 - **Replays:** a run that breaks a rule is saved as the buttons of every frame
   from power-on, shrunk, and played back with `python3 tools/explore.py --replay FILE`.
   Keep a found bug's replay in `tests/replays/` and set its `status` to `fixed`
   once it is fixed.
-- **New games:** add a line to `PROGRESS` in `tools/explore.py` (the game's
-  bank and its progress byte) so the explorer can tell a half-done round apart.
+- **New games:** the explorer finds a game from `build.GAMES` and plays it with
+  its module's `bot()`. To track a round's progress exactly, add the game's
+  progress byte to `PROGRESS` in `tools/explore.py`.
 
 ## How to play
 
